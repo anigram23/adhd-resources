@@ -17,7 +17,6 @@ public class StaticPageSectionRequestDTO {
     @NotNull(message = "Please specify the ID of the page this section belongs to")
     private UUID staticPageId;
 
-    @NotBlank(message = "Title is required")
     private String title;
 
     @NotBlank(message = "Content is required")

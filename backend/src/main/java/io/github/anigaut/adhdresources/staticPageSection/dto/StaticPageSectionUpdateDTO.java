@@ -12,7 +12,6 @@ import lombok.Setter;
 @AllArgsConstructor
 public class StaticPageSectionUpdateDTO {
 
-    @NotBlank(message = "Title is required")
     private String title;
 
     @NotBlank(message = "Content is required")

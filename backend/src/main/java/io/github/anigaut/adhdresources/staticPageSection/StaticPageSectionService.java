@@ -8,6 +8,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -24,7 +25,7 @@ public class StaticPageSectionService {
 
     @Transactional
     public StaticPageSectionResponseDTO createStaticPageSection(StaticPageSectionRequestDTO dto) {
-        if (staticPageSectionRepository.existsByTitle(dto.getTitle())) {
+        if (StringUtils.hasText(dto.getTitle()) && staticPageSectionRepository.existsByTitle(dto.getTitle())) {
             throw new HttpException(
                     HttpStatus.BAD_REQUEST,
                     "title",
