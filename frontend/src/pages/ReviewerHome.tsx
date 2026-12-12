@@ -30,6 +30,8 @@ export default function ReviewerHome() {
         return <FullPageLoader />;
     }
 
+    const activePages = staticPagesQuery.data?.filter((page: StaticPage) => page.active) ?? [];
+
     return (
         <Box>
             <PageHeader title="ADHD Resources for Indians" subtitle="Crowdsourced reviews of psychologists and psychiatrists."/>
@@ -47,7 +49,7 @@ export default function ReviewerHome() {
                         </Box>
                     </Box>
 
-                    <Box>
+                    {(staticPagesQuery.isError || activePages.length > 0) && <Box>
                         <Heading as="h2" fontSize="2xl" fontWeight="semibold" color="gray.800" mb={6}>
                             Learn About ADHD and How To Get Diagnosed
                         </Heading>
@@ -59,7 +61,7 @@ export default function ReviewerHome() {
                                 templateColumns={{base: "1fr", sm: "repeat(2, 1fr)", lg: "repeat(3, 1fr)"}}
                                 gap={4}
                             >
-                                {staticPagesQuery.data.filter((page: StaticPage) => page.active).map((page: StaticPage) => (
+                                {activePages.map((page: StaticPage) => (
                                     <GridItem key={page.id}>
                                         <Card.Root shadow="sm" h="full" display="flex" flexDirection="column">
                                             <Card.Header flex={1}>
@@ -77,7 +79,7 @@ export default function ReviewerHome() {
                                 ))}
                             </Grid>
                         )}
-                    </Box>
+                    </Box>}
                 </VStack>
             </Container>
         </Box>
