@@ -5,13 +5,14 @@ import * as React from "react";
 import {Button, Field, HStack, NumberInput, Stack, Text} from "@chakra-ui/react";
 import {FiAlertCircle} from "react-icons/fi";
 
-type SectionOrder = { id: number; title: string; orderIndex: number };
+type SectionOrder = { id: number; title: string | null; orderIndex: number };
 
 export default function ReorderStaticPageSectionsForm({sections, slug, onSuccess}: { sections: SectionOrder[], slug: string, onSuccess?: () => void }) {
     const queryClient = useQueryClient();
 
-    const [orders, setOrders] = useState<SectionOrder[]>(
-        sections.map(s => ({id: s.id, title: s.title, orderIndex: s.orderIndex}))
+    // Label is fixed at the original position so it doesn't change while indices are edited
+    const [orders, setOrders] = useState(
+        sections.map(s => ({id: s.id, title: s.title || `Untitled section ${s.orderIndex}`, orderIndex: s.orderIndex}))
     );
     // Frontend validation errors, keyed by section id
     const [validationErrors, setValidationErrors] = useState<Record<number, string>>({});

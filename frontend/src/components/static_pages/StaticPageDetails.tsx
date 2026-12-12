@@ -13,7 +13,7 @@ import GenericDialog from "@/components/utils/GenericDialog.tsx";
 import ReorderStaticPageSectionsForm from "./section/ReorderStaticPageSectionsForm.tsx";
 import ErrorDisplay from "@/components/utils/ErrorDisplay.tsx";
 
-type Section = { id: Key; title: string; content: string; orderIndex: number };
+type Section = { id: Key; title: string | null; content: string; orderIndex: number };
 
 function toggleId(set: Set<Key>, id: Key): Set<Key> {
     const next = new Set(set);
@@ -86,7 +86,7 @@ export default function StaticPageDetails({ slug, onClose }: { slug: string, onC
                                             fontWeight="semibold"
                                             color="gray.800"
                                         >
-                                            {section.title}
+                                            {section.title || `Untitled section ${section.orderIndex}`}
                                         </Button>
                                     </Collapsible.Trigger>
                                     <GenericDialog

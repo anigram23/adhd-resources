@@ -10,7 +10,7 @@ import {Control, RichTextEditor} from "@/components/ui/rich-text-editor.tsx";
 
 type StaticPageSection = {
     id: number,
-    title: string,
+    title: string | null,
     content: string,
 }
 
@@ -18,7 +18,7 @@ export default function EditStaticPageSectionForm({ section, slug, onSuccess }: 
     const queryClient = useQueryClient();
 
     const [form, setForm] = useState({
-        title: section.title,
+        title: section.title ?? "",
         content: section.content,
     });
 

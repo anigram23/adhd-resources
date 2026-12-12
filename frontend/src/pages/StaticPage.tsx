@@ -9,7 +9,7 @@ import ErrorDisplay from "@/components/utils/ErrorDisplay.tsx";
 import {Prose} from "@/components/ui/prose.tsx";
 import PageHeader from "@/components/utils/PageHeader.tsx";
 
-type Section = { id: Key; title: string; content: string; orderIndex: number };
+type Section = { id: Key; title: string | null; content: string; orderIndex: number };
 
 export default function StaticPage() {
     const { slug } = useParams();
@@ -37,14 +37,16 @@ export default function StaticPage() {
                 <VStack gap={12} align="stretch">
                     {data.sections.map((section: Section, index: number) => (
                         <Box key={section.id}>
-                            <HStack gap={2.5} mb={5} align="center">
-                                <Box color="blue.400" mt="1px">
-                                    <BsBookmark size={18}/>
-                                </Box>
-                                <Heading as="h2" fontSize="2xl" fontWeight="semibold" color="gray.800">
-                                    {section.title}
-                                </Heading>
-                            </HStack>
+                            {section.title && (
+                                <HStack gap={2.5} mb={5} align="center">
+                                    <Box color="blue.400" mt="1px">
+                                        <BsBookmark size={18}/>
+                                    </Box>
+                                    <Heading as="h2" fontSize="2xl" fontWeight="semibold" color="gray.800">
+                                        {section.title}
+                                    </Heading>
+                                </HStack>
+                            )}
 
                             <Box pl={{base: 0, md: 7}}>
                                 <Prose

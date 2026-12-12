@@ -43,10 +43,9 @@ export default function CreateStaticPageSectionForm({ pageId, slug, onSuccess }:
     return (
         <form onSubmit={handleSubmit}>
             <Stack gap={4}>
-                <Field.Root invalid={!!errors.title} required>
+                <Field.Root invalid={!!errors.title}>
                     <Field.Label>
                         Title
-                        <FieldRequiredIndicator />
                     </Field.Label>
 
                     <Input
