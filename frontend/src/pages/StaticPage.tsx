@@ -48,7 +48,7 @@ export default function StaticPage() {
                                 </HStack>
                             )}
 
-                            <Box pl={{base: 0, md: 7}}>
+                            <Box pl={{base: 0, md: section.title ? 7 : 0}}>
                                 <Prose
                                     size="lg"
                                     color="gray.700"
