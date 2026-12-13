@@ -51,8 +51,6 @@ A crowdsourced directory of psychologists and psychiatrists in India. Visitors c
 - **Axios** for HTTP, wrapped behind a shared `httpClient` (`withCredentials: true`) and per-resource files under `api_service/`.
 - Auth state hydrated on load via a `/auth/me` call into an `AuthContext`; role-gated routes use a `ProtectedRoute` wrapper.
 - Path alias **`@/` → `src/`**.
-</content>
-</invoke>
 
 ## Running locally
 
@@ -61,3 +59,11 @@ Configuration is env-vars only. Required: `JWT_SECRET`, `JWT_EXPIRATION` (ms), `
 - **Backend**: `cd backend && ./mvnw spring-boot:run` (needs a reachable Postgres; serves `http://localhost:8080/api`).
 - **Frontend**: `cd frontend && npm install && npm run dev` (serves `http://localhost:5173`; API URL from `VITE_API_URL`).
 - **Docker**: `docker compose up --build` runs Postgres 18, the backend, and the nginx-served frontend. Set `DDL_AUTO=validate`, since compose otherwise defaults it to `update`.
+
+## License
+
+Copyright (C) 2026 Anirudh Gautham
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See [LICENSE](LICENSE) for the full text.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.

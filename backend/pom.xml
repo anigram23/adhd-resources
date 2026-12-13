@@ -20,7 +20,11 @@
 	<url/>
 
 	<licenses>
-		<license/>
+		<license>
+			<name>AGPL-3.0-or-later</name>
+			<url>https://www.gnu.org/licenses/agpl-3.0.html</url>
+			<distribution>repo</distribution>
+		</license>
 	</licenses>
 
 	<developers>
