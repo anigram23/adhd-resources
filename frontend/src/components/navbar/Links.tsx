@@ -4,12 +4,8 @@ import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {adminLogout} from "@/api_service/admin.ts";
 import {Link as RouterLink, useNavigate} from "react-router";
 import {reviewerLogout} from "@/api_service/reviewer.ts";
+import {links} from "./navLinks";
 
-const links = [
-    {name: "Reviews", path: "/professionals"},
-    {name: "About", path: "/about"},
-    {name: "Talk To Us", path: "/my-tickets"},
-];
 
 const adminLinks = [
     {name: "Pages", path: "/admin/static-pages"},
