@@ -27,6 +27,9 @@ npm run lint   # eslint
 ### Full stack
 `docker-compose.yaml` runs Postgres 18 (db `adhdresources_dev`), backend (:8080), and frontend via nginx (:5173 → 80). Reads `DB_*`, `JWT_*`, `VITE_API_URL` from the shell / `.env`. Note: compose defaults `DDL_AUTO` to `update` — override it to `validate` (see Flyway below).
 
+### Production
+Frontend on Netlify at `adhdresources.in` (`netlify.toml` at repo root: builds `frontend/`, SPA fallback to `index.html`), backend on Railway at `api.adhdresources.in` (built from `backend/Dockerfile`), Postgres on Supabase via the session pooler. Frontend and API must share the registrable domain: the `jwt` cookie is `SameSite=Strict`, so login does not work from `*.netlify.app` / `*.up.railway.app` URLs.
+
 No CI, pre-commit hooks, or formatter config.
 
 ## Configuration (env vars only)
@@ -34,9 +37,9 @@ No CI, pre-commit hooks, or formatter config.
 `backend/src/main/resources/application.properties` is the only config file; there are no `application-{profile}.properties` files and no profile is active by default. Startup fails if any required var is unset.
 
 - Required: `JWT_SECRET`, `JWT_EXPIRATION` (ms), `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `LOGGING_LEVEL_ROOT`.
-- Optional: `DDL_AUTO` (default `validate` — keep it), `BOOTSTRAP_ADMIN_ENABLED` (default `false`).
+- Optional: `DDL_AUTO` (default `validate` — keep it), `BOOTSTRAP_ADMIN_ENABLED` (default `false`), `PORT` (default `8080`; Railway sets it), `CORS_ALLOWED_ORIGINS` (comma-separated, default `http://localhost:5173`).
 - Admin bootstrap: when enabled, `AdminBootstrapRunner` creates admins from `bootstrap.admin.accounts[n]` on startup, bound via relaxed binding, e.g. `BOOTSTRAP_ADMIN_ACCOUNTS_0_EMAIL`, `..._0_PASSWORD`, `..._0_NAME` (optional, defaults to email local part), `..._0_SUPER` (default `true`; Lombok makes the `isSuper` field bind as `super`). Existing emails are skipped; missing email/password throws. There is no admin register endpoint (commented out), so this is how admins get created.
-- Frontend API base URL comes from `VITE_API_URL` (`frontend/.env.development` = `http://localhost:8080/api`; a Docker build arg in prod). CORS allows only `http://localhost:5173` (`CorsConfig`).
+- Frontend API base URL comes from `VITE_API_URL` (`frontend/.env.development` = `http://localhost:8080/api`; a Docker build arg in prod). CORS origins come from `CORS_ALLOWED_ORIGINS` (`CorsConfig`); credentials are on, so list exact origins, no `*`.
 
 ## Architecture
 
