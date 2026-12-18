@@ -1,6 +1,6 @@
 package io.github.anigaut.adhdresources.ticket;
 
-import io.github.anigaut.adhdresources.admin.AdminRepository;
+import io.github.anigaut.adhdresources.core.security.AuthUtil;
 import io.github.anigaut.adhdresources.core.exception.HttpException;
 import io.github.anigaut.adhdresources.core.utils.Constants;
 import io.github.anigaut.adhdresources.review.Review;
@@ -26,16 +26,14 @@ public class TicketService {
     private final TicketRepository ticketRepository;
     private final TicketTypeRepository ticketTypeRepository;
     private final ReviewerRepository reviewerRepository;
-    private final AdminRepository adminRepository;
     private final TicketMapper ticketMapper;
     private final ReviewRepository reviewRepository;
 
     @Transactional
-    public TicketResponseDTO createTicket(TicketRequestDTO requestDTO) {
+    public TicketResponseDTO createTicket(TicketRequestDTO requestDTO, String reviewerEmail) {
         TicketType ticketType = ticketTypeRepository.findById(requestDTO.getTicketTypeId())
                 .orElseThrow(() -> new HttpException(HttpStatus.NOT_FOUND, "A ticket type with this ID doesn't exist."));
-        Reviewer reviewer = reviewerRepository.findById(requestDTO.getReviewerId())
-                .orElseThrow(() -> new HttpException(HttpStatus.NOT_FOUND, "A reviewer with this ID doesn't exist."));
+        Reviewer reviewer = findReviewer(reviewerEmail);
 
         Review review = null;
         if (requestDTO.getReviewId() != null) {
@@ -57,7 +55,12 @@ public class TicketService {
         return ticketMapper.toResponseDTO(ticketRepository.save(ticket));
     }
 
-    public List<TicketResponseDTO> getTickets(Constants.TicketStatus status, UUID reviewerId) {
+    public List<TicketResponseDTO> getTickets(Constants.TicketStatus status, UUID reviewerId, String callerEmail) {
+        // reviewers only ever see their own tickets, whatever reviewerId they send
+        if (!AuthUtil.isAdmin()) {
+            reviewerId = findReviewer(callerEmail).getId();
+        }
+
         List<Ticket> tickets;
         if (status != null && reviewerId != null) {
             tickets = ticketRepository.findByStatusAndReviewerId(status, reviewerId);
@@ -71,9 +74,15 @@ public class TicketService {
         return ticketMapper.toResponseDTOList(tickets);
     }
 
-    public TicketResponseDTO getTicketById(UUID id) {
+    public TicketResponseDTO getTicketById(UUID id, String callerEmail) {
         Ticket ticket = ticketRepository.findById(id)
                 .orElseThrow(() -> new HttpException(HttpStatus.NOT_FOUND, "A ticket with this ID doesn't exist."));
+
+        boolean isOwner = ticket.getReviewer().getEmail().equals(callerEmail);
+        if (!AuthUtil.isAdmin() && !isOwner) {
+            throw new HttpException(HttpStatus.FORBIDDEN, "You do not have permission to view this ticket.");
+        }
+
         return ticketMapper.toResponseDTO(ticket);
     }
 
@@ -94,7 +103,7 @@ public class TicketService {
             throw new HttpException(HttpStatus.BAD_REQUEST, "Only tickets with an OPEN status can be deleted.");
         }
 
-        boolean isAdmin = adminRepository.existsByEmail(callerEmail);
+        boolean isAdmin = AuthUtil.isAdmin();
         boolean isOwner = ticket.getReviewer().getEmail().equals(callerEmail);
 
         if (!isAdmin && !isOwner) {
@@ -102,5 +111,13 @@ public class TicketService {
         }
 
         ticketRepository.delete(ticket);
+    }
+
+    private Reviewer findReviewer(String email) {
+        Reviewer reviewer = reviewerRepository.findByEmail(email);
+        if (reviewer == null) {
+            throw new HttpException(HttpStatus.NOT_FOUND, "A reviewer with this email doesn't exist.");
+        }
+        return reviewer;
     }
 }

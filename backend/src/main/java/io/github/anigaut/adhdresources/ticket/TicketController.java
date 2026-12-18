@@ -27,18 +27,23 @@ public class TicketController {
     @GetMapping("/")
     public ResponseEntity<List<TicketResponseDTO>> getTickets(
             @RequestParam(required = false) Constants.TicketStatus status,
-            @RequestParam(required = false) UUID reviewerId) {
-        return ResponseEntity.status(HttpStatus.OK).body(ticketService.getTickets(status, reviewerId));
+            @RequestParam(required = false) UUID reviewerId,
+            @AuthenticationPrincipal String callerEmail) {
+        return ResponseEntity.status(HttpStatus.OK).body(ticketService.getTickets(status, reviewerId, callerEmail));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TicketResponseDTO> getTicketById(@PathVariable UUID id) {
-        return ResponseEntity.status(HttpStatus.OK).body(ticketService.getTicketById(id));
+    public ResponseEntity<TicketResponseDTO> getTicketById(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal String callerEmail) {
+        return ResponseEntity.status(HttpStatus.OK).body(ticketService.getTicketById(id, callerEmail));
     }
 
     @PostMapping("/")
-    public ResponseEntity<TicketResponseDTO> createTicket(@Valid @RequestBody TicketRequestDTO requestDTO) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(ticketService.createTicket(requestDTO));
+    public ResponseEntity<TicketResponseDTO> createTicket(
+            @Valid @RequestBody TicketRequestDTO requestDTO,
+            @AuthenticationPrincipal String reviewerEmail) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(ticketService.createTicket(requestDTO, reviewerEmail));
     }
 
     @PatchMapping("/{id}")

@@ -1,6 +1,6 @@
 package io.github.anigaut.adhdresources.reviewer;
 
-import io.github.anigaut.adhdresources.admin.AdminRepository;
+import io.github.anigaut.adhdresources.core.security.AuthUtil;
 import io.github.anigaut.adhdresources.core.exception.HttpException;
 import io.github.anigaut.adhdresources.core.security.auth.UserDetailsDTO;
 import io.github.anigaut.adhdresources.core.security.jwt.JwtUtil;
@@ -24,7 +24,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ReviewerService {
     private final ReviewerRepository reviewerRepository;
-    private final AdminRepository adminRepository;
     private final ReviewRepository reviewRepository;
     private final ReviewerMapper reviewerMapper;
     private final PasswordEncoder passwordEncoder;
@@ -73,7 +72,7 @@ public class ReviewerService {
                 .orElseThrow(() -> new HttpException(HttpStatus.NOT_FOUND, "Reviewer Not Found"));
 
         boolean isOwner = reviewer.getEmail().equals(userEmail);
-        boolean isAdmin = adminRepository.existsByEmail(userEmail);
+        boolean isAdmin = AuthUtil.isAdmin();
         if (!isOwner && !isAdmin) {
             throw new HttpException(HttpStatus.FORBIDDEN, "Invalid Request");
         }

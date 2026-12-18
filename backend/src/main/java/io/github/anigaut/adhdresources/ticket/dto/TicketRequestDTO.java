@@ -18,9 +18,6 @@ public class TicketRequestDTO {
     @NotNull(message = "Ticket type ID is required")
     private Integer ticketTypeId;
 
-    @NotNull(message = "Reviewer ID is required")
-    private UUID reviewerId;
-
     @NotBlank(message = "Content is required")
     private String content;
 

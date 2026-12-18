@@ -1,6 +1,6 @@
 package io.github.anigaut.adhdresources.review;
 
-import io.github.anigaut.adhdresources.admin.AdminRepository;
+import io.github.anigaut.adhdresources.core.security.AuthUtil;
 import io.github.anigaut.adhdresources.core.exception.HttpException;
 import io.github.anigaut.adhdresources.professional.Professional;
 import io.github.anigaut.adhdresources.professional.ProfessionalRepository;
@@ -30,7 +30,6 @@ public class ReviewService {
     private final ReviewerRepository reviewerRepository;
     private final ProfessionalRepository professionalRepository;
     private final ProfessionalService professionalService;
-    private final AdminRepository adminRepository;
 
     public List<PublicReviewResponseDTO> getReviewsByProfessionalId(UUID professionalId, String callerEmail) {
         if (!professionalRepository.existsById(professionalId)) {
@@ -162,7 +161,7 @@ public class ReviewService {
 
         Reviewer reviewer = review.getReviewer();
         boolean isOwner = reviewer != null && reviewer.getEmail().equals(userEmail);
-        boolean isAdmin = adminRepository.existsByEmail(userEmail);
+        boolean isAdmin = AuthUtil.isAdmin();
         if (!isOwner && !isAdmin) {
             throw new HttpException(HttpStatus.FORBIDDEN, "You Do Not Have Permission To Delete This Review.");
         }
