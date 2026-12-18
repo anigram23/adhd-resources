@@ -157,7 +157,7 @@ export default function Reviews() {
                                                 />
                                             ) : user ? (
                                                 <GenericDialog
-                                                    component={({onClose}) => <CreateTicketForm reviewerId={user!.id} onClose={onClose} review={review.id} />}
+                                                    component={({onClose}) => <CreateTicketForm onClose={onClose} review={review.id} />}
                                                     title="Report Review"
                                                     buttonText=""
                                                     size={"sm" as never}

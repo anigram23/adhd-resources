@@ -7,7 +7,7 @@ import {Button, Field, FieldRequiredIndicator, HStack, NativeSelect, Stack, Text
 import {FiAlertCircle} from "react-icons/fi";
 import type {TicketType} from "@/utils/types.ts";
 
-export default function CreateTicketForm({ reviewerId, onClose, review }: { reviewerId: string; onClose?: () => void; review?: string }) {
+export default function CreateTicketForm({ onClose, review }: { onClose?: () => void; review?: string }) {
     const queryClient = useQueryClient();
     const [ticketTypeId, setTicketTypeId] = useState(review ? 2 : "");
     const [content, setContent] = useState("");
@@ -19,7 +19,7 @@ export default function CreateTicketForm({ reviewerId, onClose, review }: { revi
     });
 
     const mutation = useMutation({
-        mutationFn: () => createTicket({ ticketTypeId: Number(ticketTypeId), reviewerId, content, reviewId }),
+        mutationFn: () => createTicket({ ticketTypeId: Number(ticketTypeId), content, reviewId }),
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["tickets"] });
             onClose?.();

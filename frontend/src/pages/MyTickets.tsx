@@ -52,7 +52,7 @@ export default function MyTickets() {
                         {user?.id && (
                             <GenericDialog
                                 component={({onClose}) => (
-                                    <CreateTicketForm reviewerId={user.id} onClose={onClose} />
+                                    <CreateTicketForm onClose={onClose} />
                                 )}
                                 title="Raise a Ticket"
                                 buttonText="New Ticket"

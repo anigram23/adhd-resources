@@ -11,7 +11,7 @@ export async function getTickets(reviewerId: string | null, status: string | nul
     return response.data;
 }
 
-export async function createTicket(data: { ticketTypeId: number; reviewerId: string; content: string, reviewId: string | null }) {
+export async function createTicket(data: { ticketTypeId: number; content: string, reviewId: string | null }) {
     const response = await http.post("/ticket/", data);
     return response.data;
 }
