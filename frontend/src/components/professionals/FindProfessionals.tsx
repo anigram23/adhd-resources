@@ -12,8 +12,8 @@ import ErrorDisplay from "@/components/utils/ErrorDisplay.tsx";
 
 export default function FindProfessionals() {
     const [selectedStateID, setSelectedStateID] = useState<number>();
-    const [selectedType, setSelectedType] = useState<string>();
-    const [selectedCity, setSelectedCity] = useState<string>();
+    const [selectedType, setSelectedType] = useState("");
+    const [selectedCity, setSelectedCity] = useState("");
     const navigate = useNavigate();
 
     const professionalTypesQuery = useQuery({
@@ -53,7 +53,7 @@ export default function FindProfessionals() {
     const handleSubmit = () => {
         navigate({
             pathname: "/professionals",
-            search: `type=${selectedType}&city=${selectedCity}`,
+            search: new URLSearchParams({type: selectedType, city: selectedCity}).toString(),
         })
     }
 
@@ -89,7 +89,10 @@ export default function FindProfessionals() {
                     <NativeSelect.Field
                         placeholder="Select"
                         value={selectedStateID}
-                        onChange={(e) => setSelectedStateID(e.currentTarget.value as unknown as number)}
+                        onChange={(e) => {
+                            setSelectedStateID(e.currentTarget.value as unknown as number);
+                            setSelectedCity("");
+                        }}
                     >
                         {statesQuery.data.map((state: State) => (
                             <option value={state.id} key={state.id}>{state.name}</option>
@@ -119,7 +122,12 @@ export default function FindProfessionals() {
                 </NativeSelect.Root>
             </Field.Root>
 
-            <Button colorPalette="blue" onClick={handleSubmit} w={{base: "full", md: "auto"}}>
+            <Button
+                colorPalette="blue"
+                onClick={handleSubmit}
+                disabled={!selectedType || !selectedStateID || !selectedCity}
+                w={{base: "full", md: "auto"}}
+            >
                 Find
             </Button>
         </Grid>
