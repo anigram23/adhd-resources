@@ -28,7 +28,7 @@ npm run lint   # eslint
 `docker-compose.yaml` runs Postgres 18 (db `adhdresources_dev`), backend (:8080), and frontend via nginx (:5173 → 80). Reads `DB_*`, `JWT_*`, `VITE_API_URL` from the shell / `.env`. Note: compose defaults `DDL_AUTO` to `update` — override it to `validate` (see Flyway below).
 
 ### Production
-Frontend on Netlify at `adhdresources.in` (`netlify.toml` at repo root: builds `frontend/`, SPA fallback to `index.html`), backend on Railway at `api.adhdresources.in` (built from `backend/Dockerfile`), Postgres on Supabase via the session pooler. Frontend and API must share the registrable domain: the `jwt` cookie is `SameSite=Strict`, so login does not work from `*.netlify.app` / `*.up.railway.app` URLs.
+Frontend on Netlify at `adhdresources.xyz` (`netlify.toml` at repo root: builds `frontend/`, SPA fallback to `index.html`), backend on Railway at `api.adhdresources.xyz` (built from `backend/Dockerfile`), Postgres on Supabase via the session pooler. Frontend and API must share the registrable domain: the `jwt` cookie is `SameSite=Strict`, so login does not work from `*.netlify.app` / `*.up.railway.app` URLs.
 
 No CI, pre-commit hooks, or formatter config.
 
