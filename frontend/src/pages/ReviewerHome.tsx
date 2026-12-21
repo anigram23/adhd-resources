@@ -44,9 +44,7 @@ export default function ReviewerHome() {
                         </Heading>
                         <FindProfessionals />
                         <Text textAlign="center" color="gray.500" my={4}>Or</Text>
-                        <Box w={{base: "full", md: "50%"}} mx="auto">
-                            <SearchBar/>
-                        </Box>
+                        <SearchBar/>
                     </Box>
 
                     {(staticPagesQuery.isError || activePages.length > 0) && <Box>

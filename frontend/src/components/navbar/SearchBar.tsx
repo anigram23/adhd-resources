@@ -25,7 +25,7 @@ export default function SearchBar() {
                 borderColor="blue.200"
                 borderRadius="md"
                 px={3}
-                py={1.5}
+                h={10}
                 gap={2}
                 transition="all 0.15s"
                 _focusWithin={{borderColor: "blue.400", bg: "white"}}
@@ -44,6 +44,7 @@ export default function SearchBar() {
                     color="gray.700"
                     _placeholder={{color: "gray.400"}}
                     px={0}
+                    h="full"
                 />
             </HStack>
         </form>
