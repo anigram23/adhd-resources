@@ -10,7 +10,7 @@ const STATUSES: { label: string; value: string; colorPalette: string }[] = [
 export default function ChooseTicketTypeStatus() {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    const activeStatus = searchParams.get("status");
+    const activeStatus = searchParams.get("status") ?? "OPEN";
 
     const handleSelect = (value: string) => {
         navigate({pathname: "/my-tickets", search: `status=${value}`});

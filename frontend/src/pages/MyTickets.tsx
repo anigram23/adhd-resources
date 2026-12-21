@@ -24,12 +24,12 @@ export default function MyTickets() {
     const [searchParams] = useSearchParams();
     const {user} = useAuth();
 
-    const status = searchParams.get("status");
+    const status = searchParams.get("status") ?? "OPEN";
 
     const {isPending, isError, data, error} = useQuery({
         queryFn: () => getTickets(user!.id, status),
         queryKey: ["tickets", user?.id, status],
-        enabled: !!user?.id && !!status,
+        enabled: !!user?.id,
     });
 
     if (isError) {
@@ -40,7 +40,7 @@ export default function MyTickets() {
         <Box>
             <PageHeader
                 title="My Tickets"
-                subtitle={status && <>Showing <strong>{status.toLowerCase()}</strong> tickets</>}
+                subtitle={<>Showing <strong>{status.toLowerCase()}</strong> tickets</>}
             />
 
             <Container maxW="5xl" py={{base: 8, md: 12}} px={{base: 4, md: 8}}>
@@ -62,82 +62,80 @@ export default function MyTickets() {
                         )}
                     </Flex>
 
-                    {status && (
-                        isPending ? (
-                            <FullPageLoader inline/>
-                        ) : data?.length === 0 ? (
-                            <Box
-                                p={8}
-                                bg="blue.50"
-                                borderRadius="md"
-                                borderLeft="4px solid"
-                                borderColor="blue.200"
-                                textAlign="center"
-                            >
-                                <Text color="gray.600">No {status.toLowerCase()} tickets found.</Text>
-                            </Box>
-                        ) : (
-                            <Grid templateColumns={{base: "1fr", md: "repeat(2, 1fr)"}} gap={4}>
-                                {data?.map((ticket: Ticket) => (
-                                    <GridItem key={ticket.id}>
-                                        <Card.Root shadow="sm" h="full" display="flex" flexDirection="column">
-                                            <Card.Header pb={2}>
-                                                <HStack justify="space-between" align="start">
-                                                    <VStack align="start" gap={1}>
-                                                        <Text fontWeight="semibold" color="gray.800">
-                                                            {ticket.ticketType.title}
-                                                        </Text>
-                                                    </VStack>
-                                                    <HStack gap={2}>
-                                                        <Badge
-                                                            colorPalette={STATUS_COLORS[ticket.status]}
-                                                            variant="subtle"
-                                                            size="sm"
-                                                        >
-                                                            {ticket.status}
-                                                        </Badge>
-                                                        {ticket.status === "OPEN" && (
-                                                            <GenericDialog
-                                                                component={({onClose}) => (
-                                                                    <DeleteTicketConfirmation id={ticket.id} onClose={onClose}/>
-                                                                )}
-                                                                title="Delete this ticket?"
-                                                                buttonText=""
-                                                                size={"sm" as never}
-                                                                icon={<FiTrash2/>}
-                                                                variant="ghost"
-                                                                colorPalette="red"
-                                                                buttonSize="sm"
-                                                            />
-                                                        )}
-                                                    </HStack>
-                                                </HStack>
-                                            </Card.Header>
-                                            <Card.Body pt={0}>
-                                                <Text color="gray.700" fontSize="sm" lineHeight="1.8">
-                                                    {ticket.content}
-                                                </Text>
-
-                                                { ticket.review && (
-                                                    <Box mt={4}>
+                    {isPending ? (
+                        <FullPageLoader inline/>
+                    ) : data?.length === 0 ? (
+                        <Box
+                            p={8}
+                            bg="blue.50"
+                            borderRadius="md"
+                            borderLeft="4px solid"
+                            borderColor="blue.200"
+                            textAlign="center"
+                        >
+                            <Text color="gray.600">No {status.toLowerCase()} tickets found.</Text>
+                        </Box>
+                    ) : (
+                        <Grid templateColumns={{base: "1fr", md: "repeat(2, 1fr)"}} gap={4}>
+                            {data?.map((ticket: Ticket) => (
+                                <GridItem key={ticket.id}>
+                                    <Card.Root shadow="sm" h="full" display="flex" flexDirection="column">
+                                        <Card.Header pb={2}>
+                                            <HStack justify="space-between" align="start">
+                                                <VStack align="start" gap={1}>
+                                                    <Text fontWeight="semibold" color="gray.800">
+                                                        {ticket.ticketType.title}
+                                                    </Text>
+                                                </VStack>
+                                                <HStack gap={2}>
+                                                    <Badge
+                                                        colorPalette={STATUS_COLORS[ticket.status]}
+                                                        variant="subtle"
+                                                        size="sm"
+                                                    >
+                                                        {ticket.status}
+                                                    </Badge>
+                                                    {ticket.status === "OPEN" && (
                                                         <GenericDialog
-                                                            component={() => <ReviewDetailsDialog review={ticket.review} />}
-                                                            title="Review Information"
-                                                            buttonText="See Review"
-                                                            size={"xl" as never}
-                                                            variant="outline"
+                                                            component={({onClose}) => (
+                                                                <DeleteTicketConfirmation id={ticket.id} onClose={onClose}/>
+                                                            )}
+                                                            title="Delete this ticket?"
+                                                            buttonText=""
+                                                            size={"sm" as never}
+                                                            icon={<FiTrash2/>}
+                                                            variant="ghost"
+                                                            colorPalette="red"
                                                             buttonSize="sm"
-                                                            icon={<FiEye/>}
                                                         />
-                                                    </Box>
-                                                )}
+                                                    )}
+                                                </HStack>
+                                            </HStack>
+                                        </Card.Header>
+                                        <Card.Body pt={0}>
+                                            <Text color="gray.700" fontSize="sm" lineHeight="1.8">
+                                                {ticket.content}
+                                            </Text>
 
-                                            </Card.Body>
-                                        </Card.Root>
-                                    </GridItem>
-                                ))}
-                            </Grid>
-                        )
+                                            { ticket.review && (
+                                                <Box mt={4}>
+                                                    <GenericDialog
+                                                        component={() => <ReviewDetailsDialog review={ticket.review} />}
+                                                        title="Review Information"
+                                                        buttonText="See Review"
+                                                        size={"xl" as never}
+                                                        variant="outline"
+                                                        buttonSize="sm"
+                                                        icon={<FiEye/>}
+                                                    />
+                                                </Box>
+                                            )}
+
+                                        </Card.Body>
+                                    </Card.Root>
+                                </GridItem>
+                            ))}
+                        </Grid>
                     )}
                 </VStack>
             </Container>
