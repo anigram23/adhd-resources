@@ -30,7 +30,9 @@ export default function ReviewerHome() {
         return <FullPageLoader />;
     }
 
-    const activePages = staticPagesQuery.data?.filter((page: StaticPage) => page.active) ?? [];
+    const learnPages = staticPagesQuery.data?.filter(
+        (page: StaticPage) => page.active && page.slug !== "privacy-policy"
+    ) ?? [];
 
     return (
         <Box>
@@ -47,7 +49,7 @@ export default function ReviewerHome() {
                         <SearchBar/>
                     </Box>
 
-                    {(staticPagesQuery.isError || activePages.length > 0) && <Box>
+                    {(staticPagesQuery.isError || learnPages.length > 0) && <Box>
                         <Heading as="h2" fontSize="2xl" fontWeight="semibold" color="gray.800" mb={6}>
                             Learn About ADHD and How To Get Diagnosed
                         </Heading>
@@ -59,7 +61,7 @@ export default function ReviewerHome() {
                                 templateColumns={{base: "1fr", sm: "repeat(2, 1fr)", lg: "repeat(3, 1fr)"}}
                                 gap={4}
                             >
-                                {activePages.map((page: StaticPage) => (
+                                {learnPages.map((page: StaticPage) => (
                                     <GridItem key={page.id}>
                                         <Card.Root shadow="sm" h="full" display="flex" flexDirection="column">
                                             <Card.Header flex={1}>
