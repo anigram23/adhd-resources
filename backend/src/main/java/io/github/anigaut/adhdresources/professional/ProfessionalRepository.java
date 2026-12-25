@@ -8,15 +8,22 @@ import java.util.List;
 import java.util.UUID;
 
 public interface ProfessionalRepository extends JpaRepository<Professional, UUID> {
-    // A null filter matches every professional.
+    // A null or false filter matches every professional; online needs at least one review confirming it.
     @Query("SELECT p FROM Professional p " +
             "JOIN FETCH p.professionalType type " +
             "JOIN FETCH p.city city " +
             "WHERE (:type IS NULL OR type.title = :type) " +
             "AND (:state IS NULL OR city.state.name = :state) " +
             "AND (:city IS NULL OR city.name = :city) " +
+            "AND (:online = FALSE OR EXISTS (" +
+            "SELECT review.id FROM Review review " +
+            "WHERE review.professional = p AND review.doesOnlineConsultations = TRUE)) " +
             "ORDER BY p.name ASC")
-    List<Professional> search(@Param("type") String type, @Param("state") String state, @Param("city") String city);
+    List<Professional> search(
+            @Param("type") String type,
+            @Param("state") String state,
+            @Param("city") String city,
+            @Param("online") boolean online);
 
     boolean existsBySlug(String slug);
 

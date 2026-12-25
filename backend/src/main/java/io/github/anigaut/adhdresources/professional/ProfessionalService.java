@@ -24,9 +24,9 @@ public class ProfessionalService {
     private final StateRepository stateRepository;
     private final ProfessionalTypeRepository professionalTypeRepository;
 
-    public List<ProfessionalResponseDTO> getProfessionals(String type, String state, String city) {
-        if (type == null && state == null && city == null) {
-            throw new HttpException(HttpStatus.BAD_REQUEST, "Select a professional type, state or city.");
+    public List<ProfessionalResponseDTO> getProfessionals(String type, String state, String city, boolean online) {
+        if (type == null && state == null && city == null && !online) {
+            throw new HttpException(HttpStatus.BAD_REQUEST, "Select a professional type, state, city or online consultations.");
         }
 
         if (type != null && professionalTypeRepository.findByTitle(type).isEmpty()) {
@@ -41,7 +41,7 @@ public class ProfessionalService {
             throw new HttpException(HttpStatus.BAD_REQUEST, "City not found. Please try again.");
         }
 
-        return professionalMapper.toResponseDTOList(professionalRepository.search(type, state, city));
+        return professionalMapper.toResponseDTOList(professionalRepository.search(type, state, city, online));
     }
 
     public List<ProfessionalResponseDTO> getProfessionalsByName(String query) {

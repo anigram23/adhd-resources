@@ -14,6 +14,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.*;
 
 class ProfessionalServiceTest {
@@ -27,10 +28,10 @@ class ProfessionalServiceTest {
     @Test
     void searchWithoutFiltersIsRejected() {
         HttpException exception = assertThrows(HttpException.class,
-                () -> professionalService.getProfessionals(null, null, null));
+                () -> professionalService.getProfessionals(null, null, null, false));
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
-        verify(professionalRepository, never()).search(any(), any(), any());
+        verify(professionalRepository, never()).search(any(), any(), any(), anyBoolean());
     }
 
     @Test
@@ -38,10 +39,10 @@ class ProfessionalServiceTest {
         when(stateRepository.findByName("Atlantis")).thenReturn(Optional.empty());
 
         HttpException exception = assertThrows(HttpException.class,
-                () -> professionalService.getProfessionals(null, "Atlantis", null));
+                () -> professionalService.getProfessionals(null, "Atlantis", null, false));
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
-        verify(professionalRepository, never()).search(any(), any(), any());
+        verify(professionalRepository, never()).search(any(), any(), any(), anyBoolean());
     }
 
     @Test
@@ -49,10 +50,17 @@ class ProfessionalServiceTest {
         when(professionalTypeRepository.findByTitle("Psychiatrist")).thenReturn(Optional.of(new ProfessionalType()));
         when(stateRepository.findByName("Kerala")).thenReturn(Optional.of(new State()));
 
-        professionalService.getProfessionals("Psychiatrist", null, null);
-        professionalService.getProfessionals("Psychiatrist", "Kerala", null);
+        professionalService.getProfessionals("Psychiatrist", null, null, false);
+        professionalService.getProfessionals("Psychiatrist", "Kerala", null, false);
 
-        verify(professionalRepository).search("Psychiatrist", null, null);
-        verify(professionalRepository).search("Psychiatrist", "Kerala", null);
+        verify(professionalRepository).search("Psychiatrist", null, null, false);
+        verify(professionalRepository).search("Psychiatrist", "Kerala", null, false);
+    }
+
+    @Test
+    void onlineAloneReachesTheRepository() {
+        professionalService.getProfessionals(null, null, null, true);
+
+        verify(professionalRepository).search(null, null, null, true);
     }
 }

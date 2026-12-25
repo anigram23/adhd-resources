@@ -22,8 +22,9 @@ public class ProfessionalController {
     public ResponseEntity<List<ProfessionalResponseDTO>> getProfessionals(
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String state,
-            @RequestParam(required = false) String city) {
-        return ResponseEntity.ok(professionalService.getProfessionals(type, state, city));
+            @RequestParam(required = false) String city,
+            @RequestParam(defaultValue = "false") boolean online) {
+        return ResponseEntity.ok(professionalService.getProfessionals(type, state, city, online));
     }
 
     @GetMapping("/search-by-name")
