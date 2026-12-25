@@ -1,9 +1,10 @@
 import http from "@/api_service/httpClient.ts";
 
-export default async function getAllProfessionals(type: string | null, city: string | null) {
+export default async function getAllProfessionals(type: string | null, state: string | null, city: string | null) {
     const response = await http.get(`/professional/`, {
         params: {
             type: type,
+            state: state,
             city: city
         }
     });

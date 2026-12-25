@@ -122,8 +122,8 @@ export default function SearchResults() {
                         )}
                         <Text color="gray.700" fontSize="sm" lineHeight="1.8">
                             {data.length > 0
-                                ? "Or narrow your results by selecting a professional type and city."
-                                : "Or browse professionals in your area by selecting a type and city."}
+                                ? "Or narrow your results by selecting a professional type or location."
+                                : "Or browse professionals in your area by selecting a type or location."}
                         </Text>
                         <FindProfessionals />
                     </VStack>

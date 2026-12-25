@@ -1,5 +1,5 @@
 import {Link as RouterLink, useSearchParams} from "react-router";
-import {Box, Button, Card, Container, Grid, GridItem, Heading, HStack, Link as ChakraLink, Text, VStack} from "@chakra-ui/react";
+import {Box, Button, Card, Container, Flex, Grid, GridItem, Heading, HStack, Link as ChakraLink, Text, VStack} from "@chakra-ui/react";
 import FindProfessionals from "@/components/professionals/FindProfessionals.tsx";
 import {useQuery} from "@tanstack/react-query";
 import getAllProfessionals from "@/api_service/professional.ts";
@@ -9,6 +9,8 @@ import ErrorDisplay from "@/components/utils/ErrorDisplay.tsx";
 import GenericDialog from "@/components/utils/GenericDialog.tsx";
 import {useAuth} from "@/auth/useAuth.ts";
 import {FiPlus} from "react-icons/fi";
+import {LiaCitySolid} from "react-icons/lia";
+import {RiMentalHealthLine} from "react-icons/ri";
 import CreateReviewForm from "@/components/reviews/CreateReviewForm.tsx";
 import LoginOrRegister from "@/components/auth/LoginOrRegister.tsx";
 import PageHeader from "@/components/utils/PageHeader.tsx";
@@ -17,19 +19,25 @@ export default function Professionals() {
     const [searchParams] = useSearchParams();
     const { user } = useAuth();
 
-    const type = searchParams.get("type");
-    const city = searchParams.get("city");
+    const type = searchParams.get("type") || null;
+    const state = searchParams.get("state") || null;
+    const city = searchParams.get("city") || null;
+    const hasFilter = !!type || !!state || !!city;
+
+    const professionalLabel = type ?? "professional";
+    const location = city ?? state;
+    const inLocation = location ? ` in ${location}` : "";
 
     const {isPending, isError, data, error} = useQuery({
-        queryFn: () => getAllProfessionals(type, city),
-        queryKey: ["professionals", type, city],
-        enabled: !!type && !!city
+        queryFn: () => getAllProfessionals(type, state, city),
+        queryKey: ["professionals", type, state, city],
+        enabled: hasFilter
     });
 
-    if (!type || !city) {
+    if (!hasFilter) {
         return (
             <Box>
-                <PageHeader title="Find Professionals In Your City"/>
+                <PageHeader title="Find Professionals"/>
                 <Container maxW="5xl" py={{base: 8, md: 12}} px={{base: 4, md: 8}}>
                     <FindProfessionals />
                 </Container>
@@ -47,15 +55,15 @@ export default function Professionals() {
 
     return (
         <Box>
-            <PageHeader title={`${type}s in ${city}`}/>
+            <PageHeader title={`${type ?? "Professional"}s${inLocation}`}/>
 
             <Container maxW="5xl" py={{base: 8, md: 12}} px={{base: 4, md: 8}}>
                 {data.length === 0 ? (
                     <VStack gap={8} align="stretch">
                         <Text color="gray.700" fontSize="md" lineHeight="1.8">
-                            Currently, there are no {type}s from {city} in our database. If you have visited
+                            Currently, there are no {professionalLabel}s{inLocation} in our database. If you have visited
                             one, please leave a review. You may also search for professionals of a different
-                            type or from a different city.
+                            type or from a different location.
                         </Text>
 
                         <Heading as="h2" fontSize="2xl" fontWeight="semibold" color="gray.800" mb={6}>
@@ -81,6 +89,16 @@ export default function Professionals() {
                                                 </RouterLink>
                                             </ChakraLink>
                                         </Card.Title>
+                                        <Card.Description>
+                                            <Flex gap={1} align="center">
+                                                <Box color="blue.400"><RiMentalHealthLine /></Box>
+                                                {professional.professionalType.title}
+                                            </Flex>
+                                            <Flex gap={1} align="center">
+                                                <Box color="blue.400"><LiaCitySolid /></Box>
+                                                {professional.city.name}
+                                            </Flex>
+                                        </Card.Description>
                                     </Card.Header>
                                     <Card.Footer pt={2}>
                                         <Button size="sm" colorPalette="blue" variant="subtle" asChild>
@@ -98,11 +116,11 @@ export default function Professionals() {
                         <HStack gap={2}>
                             <Box color="blue.400"><FiPlus size={16} /></Box>
                             <Heading as="h2" fontSize="lg" fontWeight="semibold" color="blue.900">
-                                Can't find the {type} you're looking for?
+                                Can't find the {professionalLabel} you're looking for?
                             </Heading>
                         </HStack>
                         <Text color="gray.700" fontSize="sm" lineHeight="1.8">
-                            If you've visited a {type} in {city} who isn't listed here, you can add them by leaving a review.
+                            If you've visited a {professionalLabel}{inLocation} who isn't listed here, you can add them by leaving a review.
                         </Text>
                         {user ? (
                             <GenericDialog
