@@ -22,15 +22,16 @@ export default function Professionals() {
     const type = searchParams.get("type") || null;
     const state = searchParams.get("state") || null;
     const city = searchParams.get("city") || null;
-    const hasFilter = !!type || !!state || !!city;
+    const online = searchParams.get("online") === "true";
+    const hasFilter = !!type || !!state || !!city || online;
 
     const professionalLabel = type ?? "professional";
     const location = city ?? state;
     const inLocation = location ? ` in ${location}` : "";
 
     const {isPending, isError, data, error} = useQuery({
-        queryFn: () => getAllProfessionals(type, state, city),
-        queryKey: ["professionals", type, state, city],
+        queryFn: () => getAllProfessionals(type, state, city, online),
+        queryKey: ["professionals", type, state, city, online],
         enabled: hasFilter
     });
 
@@ -55,13 +56,22 @@ export default function Professionals() {
 
     return (
         <Box>
-            <PageHeader title={`${type ?? "Professional"}s${inLocation}`}/>
+            <PageHeader title={`${type ?? "Professional"}s${inLocation}${online ? " Offering Online Consultations" : ""}`}/>
 
             <Container maxW="5xl" py={{base: 8, md: 12}} px={{base: 4, md: 8}}>
+                {online && data.length > 0 && (
+                    <Box mb={6} p={4} bg="blue.50" borderRadius="lg" borderLeft="4px solid" borderColor="blue.200">
+                        <Text color="gray.700" fontSize="sm" lineHeight="1.8">
+                            Online availability is based on reviews, and reviewers may disagree. Please confirm with
+                            the professional before booking.
+                        </Text>
+                    </Box>
+                )}
+
                 {data.length === 0 ? (
                     <VStack gap={8} align="stretch">
                         <Text color="gray.700" fontSize="md" lineHeight="1.8">
-                            Currently, there are no {professionalLabel}s{inLocation} in our database. If you have visited
+                            Currently, there are no {professionalLabel}s{inLocation}{online ? " offering online consultations" : ""} in our database. If you have visited
                             one, please leave a review. You may also search for professionals of a different
                             type or from a different location.
                         </Text>

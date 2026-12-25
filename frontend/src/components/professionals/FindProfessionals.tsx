@@ -4,7 +4,7 @@ import {getAllProfessionalTypes} from "@/api_service/professionalType.ts";
 import {getAllStates} from "@/api_service/state.ts";
 import {getCitiesByState} from "@/api_service/city.ts";
 import FullPageLoader from "@/components/utils/FullPageLoader.tsx";
-import {Button, Field, Grid, NativeSelect, Text} from "@chakra-ui/react";
+import {Button, Checkbox, Field, Grid, NativeSelect, Text} from "@chakra-ui/react";
 import type {City, ProfessionalType, State} from "@/utils/types.ts";
 import {useNavigate} from "react-router";
 import ErrorDisplay from "@/components/utils/ErrorDisplay.tsx";
@@ -14,6 +14,7 @@ export default function FindProfessionals() {
     const [selectedStateID, setSelectedStateID] = useState<number>();
     const [selectedType, setSelectedType] = useState("");
     const [selectedCity, setSelectedCity] = useState("");
+    const [onlineOnly, setOnlineOnly] = useState(false);
     const navigate = useNavigate();
 
     const professionalTypesQuery = useQuery({
@@ -63,6 +64,10 @@ export default function FindProfessionals() {
             params.set("state", selectedState.name);
         }
 
+        if (onlineOnly) {
+            params.set("online", "true");
+        }
+
         navigate({
             pathname: "/professionals",
             search: params.toString(),
@@ -72,7 +77,7 @@ export default function FindProfessionals() {
     return (
         <>
             <Text color="gray.600" fontSize="sm" mb={4}>
-                Choose a professional type, a location, or both.
+                Choose a professional type, a location, online consultations, or any combination.
             </Text>
 
             <Grid templateColumns={{base: "1fr", md: "1fr 1fr 1fr auto"}} gap={4} alignItems="end">
@@ -139,12 +144,25 @@ export default function FindProfessionals() {
                 <Button
                     colorPalette="blue"
                     onClick={handleSubmit}
-                    disabled={!selectedType && !selectedStateID}
+                    disabled={!selectedType && !selectedStateID && !onlineOnly}
                     w={{base: "full", md: "auto"}}
                 >
                     Find
                 </Button>
             </Grid>
+
+            <Checkbox.Root
+                colorPalette="blue"
+                mt={4}
+                checked={onlineOnly}
+                onCheckedChange={(e) => setOnlineOnly(!!e.checked)}
+            >
+                <Checkbox.HiddenInput />
+                <Checkbox.Control />
+                <Checkbox.Label color="gray.700" fontSize="sm">
+                    Offers online consultations
+                </Checkbox.Label>
+            </Checkbox.Root>
         </>
     )
 }
