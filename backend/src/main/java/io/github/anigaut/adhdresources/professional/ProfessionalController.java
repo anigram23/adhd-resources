@@ -20,9 +20,10 @@ public class ProfessionalController {
 
     @GetMapping("/")
     public ResponseEntity<List<ProfessionalResponseDTO>> getProfessionals(
-            @RequestParam String type,
-            @RequestParam String city) {
-        return ResponseEntity.ok(professionalService.getProfessionalsByTypeAndCity(type, city));
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String state,
+            @RequestParam(required = false) String city) {
+        return ResponseEntity.ok(professionalService.getProfessionals(type, state, city));
     }
 
     @GetMapping("/search-by-name")

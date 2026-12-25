@@ -7,6 +7,7 @@ import io.github.anigaut.adhdresources.professional.dto.ProfessionalRequestDTO;
 import io.github.anigaut.adhdresources.professional.dto.ProfessionalResponseDTO;
 import io.github.anigaut.adhdresources.professionalType.ProfessionalType;
 import io.github.anigaut.adhdresources.professionalType.ProfessionalTypeRepository;
+import io.github.anigaut.adhdresources.state.StateRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,18 +21,27 @@ public class ProfessionalService {
     private final ProfessionalRepository professionalRepository;
     private final ProfessionalMapper professionalMapper;
     private final CityRepository cityRepository;
+    private final StateRepository stateRepository;
     private final ProfessionalTypeRepository professionalTypeRepository;
 
-    public List<ProfessionalResponseDTO> getProfessionalsByTypeAndCity(String type, String city) {
-        ProfessionalType professionalType = professionalTypeRepository.findByTitle(type)
-            .orElseThrow(() -> new HttpException(HttpStatus.BAD_REQUEST, "Professional type not found. Please try again."));
+    public List<ProfessionalResponseDTO> getProfessionals(String type, String state, String city) {
+        if (type == null && state == null && city == null) {
+            throw new HttpException(HttpStatus.BAD_REQUEST, "Select a professional type, state or city.");
+        }
 
-        City professionalCity = cityRepository.findByName(city)
-                .orElseThrow(() -> new HttpException(HttpStatus.BAD_REQUEST, "City not found. Please try again."));
+        if (type != null && professionalTypeRepository.findByTitle(type).isEmpty()) {
+            throw new HttpException(HttpStatus.BAD_REQUEST, "Professional type not found. Please try again.");
+        }
 
-        return professionalMapper.toResponseDTOList(
-                professionalRepository.findByProfessionalTypeAndCity(professionalType, professionalCity)
-        );
+        if (state != null && stateRepository.findByName(state).isEmpty()) {
+            throw new HttpException(HttpStatus.BAD_REQUEST, "State not found. Please try again.");
+        }
+
+        if (city != null && cityRepository.findByName(city).isEmpty()) {
+            throw new HttpException(HttpStatus.BAD_REQUEST, "City not found. Please try again.");
+        }
+
+        return professionalMapper.toResponseDTOList(professionalRepository.search(type, state, city));
     }
 
     public List<ProfessionalResponseDTO> getProfessionalsByName(String query) {
