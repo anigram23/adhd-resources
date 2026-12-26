@@ -2,6 +2,7 @@ package io.github.anigaut.adhdresources.review;
 
 import io.github.anigaut.adhdresources.core.security.AuthUtil;
 import io.github.anigaut.adhdresources.core.exception.HttpException;
+import io.github.anigaut.adhdresources.core.utils.Constants;
 import io.github.anigaut.adhdresources.professional.Professional;
 import io.github.anigaut.adhdresources.professional.ProfessionalRepository;
 import io.github.anigaut.adhdresources.professional.ProfessionalService;
@@ -14,11 +15,13 @@ import io.github.anigaut.adhdresources.reviewer.Reviewer;
 import io.github.anigaut.adhdresources.reviewer.ReviewerRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -62,36 +65,20 @@ public class ReviewService {
                 .toList();
     }
 
-    public List<ReviewResponseDTO> getReviewsForAdmin(
+    public PagedModel<ReviewResponseDTO> getReviewsForAdmin(
             UUID id,
             UUID reviewerId,
             UUID professionalId,
             Instant fromDate,
-            Instant toDate
+            Instant toDate,
+            int page
     ) {
-        List<Review> reviews = new ArrayList<>();
-        if (id != null) {
-            Review reviewForId = reviewRepository.findById(id)
-                    .orElseThrow(() -> new HttpException(HttpStatus.NOT_FOUND, "Could Not Find The Review You Are Looking For."));
-            reviews.add(reviewForId);
-        }
-
-        if (reviewerId != null) {
-            List<Review> reviewsForReviewer = reviewRepository.findByReviewerId(reviewerId);
-            reviews.addAll(reviewsForReviewer);
-        }
-
-        if (professionalId != null) {
-            List<Review> reviewsForProfessional = reviewRepository.findByProfessionalId(professionalId);
-            reviews.addAll(reviewsForProfessional);
-        }
-
-        if (fromDate != null && toDate != null) {
-            List<Review> reviewsBetweenFromDateAndToDate = reviewRepository.findByUpdatedAtBetween(fromDate, toDate);
-            reviews.addAll(reviewsBetweenFromDateAndToDate);
-        }
-
-        return reviewMapper.toResponseDTOList(reviews);
+        Sort latestFirst = Sort.by(Sort.Direction.DESC, "updatedAt", "id");
+        PageRequest pageRequest = PageRequest.of(Math.max(page, 0), Constants.PAGE_SIZE, latestFirst);
+        return new PagedModel<>(
+                reviewRepository.searchForAdmin(id, reviewerId, professionalId, fromDate, toDate, pageRequest)
+                        .map(reviewMapper::toResponseDTO)
+        );
     }
 
     @Transactional

@@ -1,5 +1,5 @@
 import http from "@/api_service/httpClient.ts";
-import type {PrivateReview} from "@/utils/types.ts";
+import type {Paged, PrivateReview} from "@/utils/types.ts";
 
 type CreateReviewData = {
     professionalName: string | null,
@@ -35,8 +35,8 @@ export type AdminReviewFilters = {
     toDate?: string;
 };
 
-export async function getReviewsForAdmin(params?: AdminReviewFilters): Promise<PrivateReview[]> {
-    const response = await http.get("/review/reviews-for-admin", { params });
+export async function getReviewsForAdmin(filters: AdminReviewFilters, page: number): Promise<Paged<PrivateReview>> {
+    const response = await http.get("/review/reviews-for-admin", {params: {...filters, page: page - 1}});
     return response.data;
 }
 

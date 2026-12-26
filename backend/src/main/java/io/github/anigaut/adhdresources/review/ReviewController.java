@@ -5,13 +5,13 @@ import io.github.anigaut.adhdresources.review.dto.ReviewResponseDTO;
 import io.github.anigaut.adhdresources.review.dto.ReviewUpdateDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -21,15 +21,16 @@ public class ReviewController {
     private final ReviewService reviewService;
 
     @GetMapping("/reviews-for-admin")
-    public ResponseEntity<List<ReviewResponseDTO>> getReviewsForAdmin(
+    public ResponseEntity<PagedModel<ReviewResponseDTO>> getReviewsForAdmin(
             @RequestParam(required = false) UUID id,
             @RequestParam(required = false) UUID reviewerId,
             @RequestParam(required = false) UUID professionalId,
             @RequestParam(required = false) Instant fromDate,
-            @RequestParam(required = false) Instant toDate) {
+            @RequestParam(required = false) Instant toDate,
+            @RequestParam(defaultValue = "0") int page) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(reviewService.getReviewsForAdmin(id, reviewerId, professionalId, fromDate, toDate));
+                .body(reviewService.getReviewsForAdmin(id, reviewerId, professionalId, fromDate, toDate, page));
     }
 
     @PostMapping("/")

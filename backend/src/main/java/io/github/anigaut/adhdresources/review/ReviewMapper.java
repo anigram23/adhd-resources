@@ -8,8 +8,6 @@ import io.github.anigaut.adhdresources.review.dto.ReviewUpdateDTO;
 import io.github.anigaut.adhdresources.reviewer.Reviewer;
 import org.mapstruct.*;
 
-import java.util.List;
-
 @Mapper(componentModel = "spring")
 public interface ReviewMapper {
 
@@ -21,8 +19,6 @@ public interface ReviewMapper {
     Review toEntity(ReviewRequestDTO dto, Reviewer reviewer, Professional professional);
 
     ReviewResponseDTO toResponseDTO(Review review);
-
-    List<ReviewResponseDTO> toResponseDTOList(List<Review> reviews);
 
     @Mapping(target = "owner", ignore = true)
     PublicReviewResponseDTO toPublicResponseDTO(Review review);

@@ -1,4 +1,6 @@
-import {useQuery, useQueryClient} from "@tanstack/react-query";
+import {useQueryClient} from "@tanstack/react-query";
+import {usePagedQuery} from "@/utils/usePagedQuery.ts";
+import Pagination from "@/components/utils/Pagination.tsx";
 import {useSearchParams} from "react-router";
 import {type AdminReviewFilters, getReviewsForAdmin} from "@/api_service/review.ts";
 import ErrorDisplay from "@/components/utils/ErrorDisplay.tsx";
@@ -26,6 +28,7 @@ import DeleteReviewConfirmation from "@/components/reviews/DeleteReviewConfirmat
 import PageHeader from "@/components/utils/PageHeader.tsx";
 
 const REVIEW_FILTER_KEYS = ["id", "reviewerId", "professionalId", "fromDate", "toDate"];
+const UUID_PATTERN = "\\s*[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\\s*";
 
 function todayStartISO(): string {
     const d = new Date();
@@ -74,11 +77,13 @@ export default function AllReviews() {
         }
     }, [hasFilters, setSearchParams]);
 
-    const {data: reviews = [], isPending, isError, error} = useQuery({
-        queryKey: ["adminReviews", searchParams.toString()],
-        queryFn: () => getReviewsForAdmin(filters),
+    const {data, isPending, isError, error} = usePagedQuery({
+        queryKey: ["adminReviews", filters],
+        queryFn: (page) => getReviewsForAdmin(filters, page),
         enabled: hasFilters,
     });
+    const reviews = data?.content ?? [];
+    const totalReviews = data?.page.totalElements ?? 0;
 
     function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -93,8 +98,9 @@ export default function AllReviews() {
         if (idVal) params.set("id", idVal);
         if (reviewerIdVal) params.set("reviewerId", reviewerIdVal);
         if (professionalIdVal) params.set("professionalId", professionalIdVal);
-        if (fromDateVal) params.set("fromDate", `${fromDateVal}T00:00:00.000Z`);
-        if (toDateVal) params.set("toDate", `${toDateVal}T23:59:59.999Z`);
+        const isIdSearch = idVal || reviewerIdVal || professionalIdVal;
+        if (!isIdSearch && fromDateVal) params.set("fromDate", `${fromDateVal}T00:00:00.000Z`);
+        if (!isIdSearch && toDateVal) params.set("toDate", `${toDateVal}T23:59:59.999Z`);
 
         setSearchParams(params, {replace: true});
     }
@@ -110,7 +116,7 @@ export default function AllReviews() {
         <Box>
             <PageHeader
                 title="All Reviews"
-                subtitle={reviews.length > 0 ? `${reviews.length} review${reviews.length !== 1 ? "s" : ""} found` : "Manage reviews"}
+                subtitle={totalReviews > 0 ? `${totalReviews} review${totalReviews !== 1 ? "s" : ""} found` : "Manage reviews"}
             />
 
             <Container maxW="5xl" py={{base: 8, md: 12}} px={{base: 4, md: 8}}>
@@ -122,7 +128,7 @@ export default function AllReviews() {
                     borderColor="blue.200"
                     mb={8}
                 >
-                    <form key={searchParams.toString()} onSubmit={handleSubmit}>
+                    <form key={JSON.stringify(filters)} onSubmit={handleSubmit}>
                         <Grid
                             templateColumns={{base: "1fr", sm: "repeat(2, 1fr)", lg: "repeat(3, 1fr)"}}
                             gap={4}
@@ -132,8 +138,9 @@ export default function AllReviews() {
                                 <Field.Label>ID</Field.Label>
                                 <Input
                                     name="id"
-                                    type="number"
-                                    min={0}
+                                    type="text"
+                                    pattern={UUID_PATTERN}
+                                    title="Full ID, e.g. 123e4567-e89b-12d3-a456-426614174000"
                                     defaultValue={searchParams.get("id") || ""}
                                     placeholder="Review ID"
                                     bg="white"
@@ -143,8 +150,9 @@ export default function AllReviews() {
                                 <Field.Label>Reviewer ID</Field.Label>
                                 <Input
                                     name="reviewerId"
-                                    type="number"
-                                    min={0}
+                                    type="text"
+                                    pattern={UUID_PATTERN}
+                                    title="Full ID, e.g. 123e4567-e89b-12d3-a456-426614174000"
                                     defaultValue={searchParams.get("reviewerId") || ""}
                                     placeholder="Reviewer ID"
                                     bg="white"
@@ -154,8 +162,9 @@ export default function AllReviews() {
                                 <Field.Label>Professional ID</Field.Label>
                                 <Input
                                     name="professionalId"
-                                    type="number"
-                                    min={0}
+                                    type="text"
+                                    pattern={UUID_PATTERN}
+                                    title="Full ID, e.g. 123e4567-e89b-12d3-a456-426614174000"
                                     defaultValue={searchParams.get("professionalId") || ""}
                                     placeholder="Professional ID"
                                     bg="white"
@@ -180,6 +189,7 @@ export default function AllReviews() {
                                 />
                             </Field.Root>
                         </Grid>
+                        <Text fontSize="sm" color="gray.600" mb={4}>Dates are ignored when searching by ID.</Text>
                         <HStack gap={3}>
                             <Button type="submit" colorPalette="blue" loading={isPending}>Search</Button>
                             <Button type="button" variant="outline" onClick={handleReset}>Reset</Button>
@@ -191,7 +201,7 @@ export default function AllReviews() {
 
                 {!hasFilters || isPending ? (
                     <FullPageLoader inline />
-                ) : reviews.length === 0 ? (
+                ) : totalReviews === 0 ? (
                     <Text color="gray.500" fontSize="md" textAlign="center">
                         No reviews found matching the given criteria.
                     </Text>
@@ -219,7 +229,7 @@ export default function AllReviews() {
                                                                 id={review.id}
                                                                 professionalId={review.professional.id}
                                                                 onClose={onClose}
-                                                                afterSuccess={() => queryClient.invalidateQueries({queryKey: ["adminReviews", searchParams.toString()]})}
+                                                                afterSuccess={() => queryClient.invalidateQueries({queryKey: ["adminReviews"]})}
                                                             />
                                                         )}
                                                         title="Delete this review?"
@@ -258,6 +268,8 @@ export default function AllReviews() {
                         ))}
                     </Grid>
                 )}
+
+                {data && <Pagination pageInfo={data.page}/>}
             </Container>
         </Box>
     );
