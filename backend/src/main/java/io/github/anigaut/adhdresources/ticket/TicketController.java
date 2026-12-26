@@ -6,12 +6,12 @@ import io.github.anigaut.adhdresources.ticket.dto.TicketResponseDTO;
 import io.github.anigaut.adhdresources.ticket.dto.TicketUpdateDTO;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -25,11 +25,12 @@ public class TicketController {
     }
 
     @GetMapping("/")
-    public ResponseEntity<List<TicketResponseDTO>> getTickets(
+    public ResponseEntity<PagedModel<TicketResponseDTO>> getTickets(
             @RequestParam(required = false) Constants.TicketStatus status,
             @RequestParam(required = false) UUID reviewerId,
+            @RequestParam(defaultValue = "0") int page,
             @AuthenticationPrincipal String callerEmail) {
-        return ResponseEntity.status(HttpStatus.OK).body(ticketService.getTickets(status, reviewerId, callerEmail));
+        return ResponseEntity.status(HttpStatus.OK).body(ticketService.getTickets(status, reviewerId, page, callerEmail));
     }
 
     @GetMapping("/{id}")

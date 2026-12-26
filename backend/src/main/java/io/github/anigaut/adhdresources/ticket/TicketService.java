@@ -14,10 +14,13 @@ import io.github.anigaut.adhdresources.ticketType.TicketType;
 import io.github.anigaut.adhdresources.ticketType.TicketTypeRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -55,23 +58,26 @@ public class TicketService {
         return ticketMapper.toResponseDTO(ticketRepository.save(ticket));
     }
 
-    public List<TicketResponseDTO> getTickets(Constants.TicketStatus status, UUID reviewerId, String callerEmail) {
+    public PagedModel<TicketResponseDTO> getTickets(Constants.TicketStatus status, UUID reviewerId, int page, String callerEmail) {
         // reviewers only ever see their own tickets, whatever reviewerId they send
         if (!AuthUtil.isAdmin()) {
             reviewerId = findReviewer(callerEmail).getId();
         }
 
-        List<Ticket> tickets;
+        Sort newestFirst = Sort.by(Sort.Direction.DESC, "createdAt", "id");
+        PageRequest pageRequest = PageRequest.of(Math.max(page, 0), Constants.PAGE_SIZE, newestFirst);
+
+        Page<Ticket> tickets;
         if (status != null && reviewerId != null) {
-            tickets = ticketRepository.findByStatusAndReviewerId(status, reviewerId);
+            tickets = ticketRepository.findByStatusAndReviewerId(status, reviewerId, pageRequest);
         } else if (status != null) {
-            tickets = ticketRepository.findByStatus(status);
+            tickets = ticketRepository.findByStatus(status, pageRequest);
         } else if (reviewerId != null) {
-            tickets = ticketRepository.findByReviewerId(reviewerId);
+            tickets = ticketRepository.findByReviewerId(reviewerId, pageRequest);
         } else {
-            tickets = ticketRepository.findAll();
+            tickets = ticketRepository.findAll(pageRequest);
         }
-        return ticketMapper.toResponseDTOList(tickets);
+        return new PagedModel<>(tickets.map(ticketMapper::toResponseDTO));
     }
 
     public TicketResponseDTO getTicketById(UUID id, String callerEmail) {

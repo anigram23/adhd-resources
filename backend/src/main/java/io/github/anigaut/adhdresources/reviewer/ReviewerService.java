@@ -4,6 +4,7 @@ import io.github.anigaut.adhdresources.core.security.AuthUtil;
 import io.github.anigaut.adhdresources.core.exception.HttpException;
 import io.github.anigaut.adhdresources.core.security.auth.UserDetailsDTO;
 import io.github.anigaut.adhdresources.core.security.jwt.JwtUtil;
+import io.github.anigaut.adhdresources.core.utils.Constants;
 import io.github.anigaut.adhdresources.core.utils.CookieUtil;
 import io.github.anigaut.adhdresources.review.ReviewRepository;
 import io.github.anigaut.adhdresources.reviewer.dto.ReviewerLoginDTO;
@@ -13,11 +14,12 @@ import io.github.anigaut.adhdresources.reviewer.dto.ReviewerResponseDTO;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -115,7 +117,7 @@ public class ReviewerService {
         return reviewerMapper.toUserDetailsDTO(reviewer);
     }
 
-    public List<ReviewerResponseDTO> getReviewersForAdmin(String id, String email) {
+    public PagedModel<ReviewerResponseDTO> getReviewersForAdmin(String id, String email, int page) {
         boolean idBlank = id == null || id.isBlank();
         boolean emailBlank = email == null || email.isBlank();
 
@@ -126,7 +128,9 @@ public class ReviewerService {
         String idQuery = idBlank ? null : id.trim();
         String emailQuery = emailBlank ? null : email.trim();
 
-        List<Reviewer> reviewers = reviewerRepository.searchForAdmin(idQuery, emailQuery);
-        return reviewerMapper.toResponseDTOList(reviewers);
+        PageRequest pageRequest = PageRequest.of(Math.max(page, 0), Constants.PAGE_SIZE);
+        return new PagedModel<>(
+                reviewerRepository.searchForAdmin(idQuery, emailQuery, pageRequest).map(reviewerMapper::toResponseDTO)
+        );
     }
 }

@@ -9,8 +9,6 @@ import io.github.anigaut.adhdresources.professionalType.ProfessionalType;
 import io.github.anigaut.adhdresources.professionalType.ProfessionalTypeMapper;
 import org.mapstruct.*;
 
-import java.util.List;
-
 @Mapper(componentModel = "spring", uses = {CityMapper.class, ProfessionalTypeMapper.class})
 public interface ProfessionalMapper {
 
@@ -25,8 +23,6 @@ public interface ProfessionalMapper {
     Professional toEntity(ProfessionalRequestDTO dto, City city, ProfessionalType professionalType);
 
     ProfessionalResponseDTO toResponseDTO(Professional entity);
-
-    List<ProfessionalResponseDTO> toResponseDTOList(List<Professional> professionals);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateEntity(ProfessionalUpdateDTO dto, @MappingTarget Professional entity);

@@ -1,7 +1,8 @@
 import {Link as RouterLink, useSearchParams} from "react-router";
 import {Box, Button, Card, Container, Flex, Grid, GridItem, Heading, HStack, Link as ChakraLink, Text, VStack} from "@chakra-ui/react";
 import FindProfessionals from "@/components/professionals/FindProfessionals.tsx";
-import {useQuery} from "@tanstack/react-query";
+import {usePagedQuery} from "@/utils/usePagedQuery.ts";
+import Pagination from "@/components/utils/Pagination.tsx";
 import getAllProfessionals from "@/api_service/professional.ts";
 import FullPageLoader from "@/components/utils/FullPageLoader.tsx";
 import type {Professional} from "@/utils/types.ts";
@@ -29,8 +30,8 @@ export default function Professionals() {
     const location = city ?? state;
     const inLocation = location ? ` in ${location}` : "";
 
-    const {isPending, isError, data, error} = useQuery({
-        queryFn: () => getAllProfessionals(type, state, city, online),
+    const {isPending, isError, data, error} = usePagedQuery({
+        queryFn: (page) => getAllProfessionals(type, state, city, online, page),
         queryKey: ["professionals", type, state, city, online],
         enabled: hasFilter
     });
@@ -59,7 +60,7 @@ export default function Professionals() {
             <PageHeader title={`${type ?? "Professional"}s${inLocation}${online ? " Offering Online Consultations" : ""}`}/>
 
             <Container maxW="5xl" py={{base: 8, md: 12}} px={{base: 4, md: 8}}>
-                {online && data.length > 0 && (
+                {online && data.page.totalElements > 0 && (
                     <Box mb={6} p={4} bg="blue.50" borderRadius="lg" borderLeft="4px solid" borderColor="blue.200">
                         <Text color="gray.700" fontSize="sm" lineHeight="1.8">
                             Online availability is based on reviews, and reviewers may disagree. Please confirm with
@@ -68,7 +69,7 @@ export default function Professionals() {
                     </Box>
                 )}
 
-                {data.length === 0 ? (
+                {data.page.totalElements === 0 ? (
                     <VStack gap={8} align="stretch">
                         <Text color="gray.700" fontSize="md" lineHeight="1.8">
                             Currently, there are no {professionalLabel}s{inLocation}{online ? " offering online consultations" : ""} in our database. If you have visited
@@ -88,7 +89,7 @@ export default function Professionals() {
                         templateColumns={{base: "1fr", sm: "repeat(2, 1fr)", lg: "repeat(3, 1fr)"}}
                         gap={4}
                     >
-                        {data.map((professional: Professional) => (
+                        {data.content.map((professional: Professional) => (
                             <GridItem key={professional.id}>
                                 <Card.Root shadow="sm" h="full" display="flex" flexDirection="column">
                                     <Card.Header flex={1}>
@@ -120,6 +121,8 @@ export default function Professionals() {
                         ))}
                     </Grid>
                 )}
+
+                <Pagination pageInfo={data.page}/>
 
                 <Box mt={10} p={5} bg="blue.50" borderRadius="lg" borderLeft="4px solid" borderColor="blue.200">
                     <VStack align="start" gap={3}>

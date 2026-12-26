@@ -6,11 +6,10 @@ import io.github.anigaut.adhdresources.reviewer.dto.ReviewerResponseDTO;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RequiredArgsConstructor
 @RestController
@@ -39,11 +38,12 @@ public class AdminController {
     }
 
     @GetMapping("/reviewers")
-    public ResponseEntity<List<ReviewerResponseDTO>> getReviewersForAdmin(
+    public ResponseEntity<PagedModel<ReviewerResponseDTO>> getReviewersForAdmin(
             @RequestParam(required = false) String id,
-            @RequestParam(required = false) String email) {
+            @RequestParam(required = false) String email,
+            @RequestParam(defaultValue = "0") int page) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(reviewerService.getReviewersForAdmin(id, email));
+                .body(reviewerService.getReviewersForAdmin(id, email, page));
     }
 }

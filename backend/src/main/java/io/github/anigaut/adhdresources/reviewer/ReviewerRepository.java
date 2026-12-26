@@ -1,10 +1,11 @@
 package io.github.anigaut.adhdresources.reviewer;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.util.List;
 import java.util.UUID;
 
 public interface ReviewerRepository extends JpaRepository<Reviewer, UUID> {
@@ -16,6 +17,6 @@ public interface ReviewerRepository extends JpaRepository<Reviewer, UUID> {
             "(:id IS NULL OR CAST(r.id AS TEXT) LIKE CONCAT('%', :id, '%')) " +
             "ORDER BY r.id ASC",
             nativeQuery = true)
-    List<Reviewer> searchForAdmin(@Param("id") String id, @Param("email") String email);
+    Page<Reviewer> searchForAdmin(@Param("id") String id, @Param("email") String email, Pageable pageable);
 
 }

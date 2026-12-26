@@ -6,6 +6,8 @@ import io.github.anigaut.adhdresources.reviewer.Reviewer;
 import io.github.anigaut.adhdresources.reviewer.ReviewerRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -16,6 +18,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 class TicketServiceTest {
@@ -47,22 +50,24 @@ class TicketServiceTest {
     void reviewerListingTicketsOnlyGetsTheirOwn() {
         Reviewer caller = reviewer("me@example.com");
         when(reviewerRepository.findByEmail(caller.getEmail())).thenReturn(caller);
+        when(ticketRepository.findByReviewerId(eq(caller.getId()), any())).thenReturn(Page.empty());
         loginAs(caller.getEmail(), "REVIEWER");
 
-        ticketService.getTickets(null, null, caller.getEmail());
-        ticketService.getTickets(null, UUID.randomUUID(), caller.getEmail());
+        ticketService.getTickets(null, null, 0, caller.getEmail());
+        ticketService.getTickets(null, UUID.randomUUID(), 0, caller.getEmail());
 
-        verify(ticketRepository, times(2)).findByReviewerId(caller.getId());
-        verify(ticketRepository, never()).findAll();
+        verify(ticketRepository, times(2)).findByReviewerId(eq(caller.getId()), any());
+        verify(ticketRepository, never()).findAll(any(Pageable.class));
     }
 
     @Test
     void adminListingTicketsGetsAll() {
+        when(ticketRepository.findAll(any(Pageable.class))).thenReturn(Page.empty());
         loginAs(ADMIN_EMAIL, "ADMIN");
 
-        ticketService.getTickets(null, null, ADMIN_EMAIL);
+        ticketService.getTickets(null, null, 0, ADMIN_EMAIL);
 
-        verify(ticketRepository).findAll();
+        verify(ticketRepository).findAll(any(Pageable.class));
     }
 
     @Test

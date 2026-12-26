@@ -1,5 +1,6 @@
 import {Link as RouterLink, useSearchParams} from "react-router";
-import {useQuery} from "@tanstack/react-query";
+import {usePagedQuery} from "@/utils/usePagedQuery.ts";
+import Pagination from "@/components/utils/Pagination.tsx";
 import {getProfessionalsByName} from "@/api_service/professional.ts";
 import {Box, Button, Card, Container, Flex, Grid, GridItem, Heading, HStack, Link as ChakraLink, Text, VStack} from "@chakra-ui/react";
 import FindProfessionals from "@/components/professionals/FindProfessionals.tsx";
@@ -21,8 +22,8 @@ export default function SearchResults() {
     const { user } = useAuth();
     const query = searchParams.get("q");
 
-    const {isPending, isError, data, error} = useQuery({
-        queryFn: () => getProfessionalsByName(query!),
+    const {isPending, isError, data, error} = usePagedQuery({
+        queryFn: (page) => getProfessionalsByName(query!, page),
         queryKey: ["professionals", query],
         enabled: !!query
     });
@@ -43,17 +44,17 @@ export default function SearchResults() {
         <Box>
             <PageHeader
                 title={`Results for "${query}"`}
-                subtitle={`${data.length} professional${data.length !== 1 ? "s" : ""} found`}
+                subtitle={`${data.page.totalElements} professional${data.page.totalElements !== 1 ? "s" : ""} found`}
             />
 
             <Container maxW="5xl" py={{base: 8, md: 12}} px={{base: 4, md: 8}}>
-                {data.length > 0 && (
+                {data.page.totalElements > 0 && (
                     <Grid
                         templateColumns={{base: "1fr", sm: "repeat(2, 1fr)", lg: "repeat(3, 1fr)"}}
                         gap={4}
                         mb={10}
                     >
-                        {data.map((professional: Professional) => (
+                        {data.content.map((professional: Professional) => (
                             <GridItem key={professional.id}>
                                 <Card.Root shadow="sm" h="full" display="flex" flexDirection="column">
                                     <Card.Header flex={1}>
@@ -85,6 +86,8 @@ export default function SearchResults() {
                         ))}
                     </Grid>
                 )}
+
+                <Pagination pageInfo={data.page}/>
 
                 <Box p={5} bg="blue.50" borderRadius="lg" borderLeft="4px solid" borderColor="blue.200">
                     <VStack align="start" gap={4}>
@@ -121,7 +124,7 @@ export default function SearchResults() {
                             />
                         )}
                         <Text color="gray.700" fontSize="sm" lineHeight="1.8">
-                            {data.length > 0
+                            {data.page.totalElements > 0
                                 ? "Or narrow your results by selecting a professional type or location."
                                 : "Or browse professionals in your area by selecting a type or location."}
                         </Text>

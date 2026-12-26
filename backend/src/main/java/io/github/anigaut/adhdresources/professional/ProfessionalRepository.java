@@ -1,10 +1,11 @@
 package io.github.anigaut.adhdresources.professional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.util.List;
 import java.util.UUID;
 
 public interface ProfessionalRepository extends JpaRepository<Professional, UUID> {
@@ -17,15 +18,15 @@ public interface ProfessionalRepository extends JpaRepository<Professional, UUID
             "AND (:city IS NULL OR city.name = :city) " +
             "AND (:online = FALSE OR EXISTS (" +
             "SELECT review.id FROM Review review " +
-            "WHERE review.professional = p AND review.doesOnlineConsultations = TRUE)) " +
-            "ORDER BY p.name ASC")
-    List<Professional> search(
+            "WHERE review.professional = p AND review.doesOnlineConsultations = TRUE))")
+    Page<Professional> search(
             @Param("type") String type,
             @Param("state") String state,
             @Param("city") String city,
-            @Param("online") boolean online);
+            @Param("online") boolean online,
+            Pageable pageable);
 
     boolean existsBySlug(String slug);
 
-    List<Professional> findByNameContainingIgnoreCase(String name);
+    Page<Professional> findByNameContainingIgnoreCase(String name, Pageable pageable);
 }

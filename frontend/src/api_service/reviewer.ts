@@ -1,4 +1,5 @@
 import http from "@/api_service/httpClient.ts";
+import type {Paged} from "@/utils/types.ts";
 
 export type AdminReviewer = {
     id: string;
@@ -44,7 +45,7 @@ export async function deleteReviewer(reviewerId: string) {
     return response.data;
 }
 
-export async function getReviewersForAdmin(filters: AdminReviewerFilters): Promise<AdminReviewer[]> {
-    const response = await http.get("/admin/reviewers", {params: filters});
+export async function getReviewersForAdmin(filters: AdminReviewerFilters, page: number): Promise<Paged<AdminReviewer>> {
+    const response = await http.get("/admin/reviewers", {params: {...filters, page: page - 1}});
     return response.data;
 }

@@ -1,4 +1,5 @@
-import {useQuery} from "@tanstack/react-query";
+import {usePagedQuery} from "@/utils/usePagedQuery.ts";
+import Pagination from "@/components/utils/Pagination.tsx";
 import {useSearchParams} from "react-router";
 import {type AdminReviewerFilters, getReviewersForAdmin} from "@/api_service/reviewer.ts";
 import BanReviewerConfirmation from "@/components/admin/BanReviewerConfirmation.tsx";
@@ -40,11 +41,13 @@ export default function AllUsers() {
     const filters = getAdminReviewerFilters(searchParams);
     const isSearching = hasAnyFilter(searchParams);
 
-    const {data: reviewers = [], isFetching, isError, error} = useQuery({
-        queryKey: ["adminReviewers", searchParams.toString()],
-        queryFn: () => getReviewersForAdmin(filters),
+    const {data, isPending, isFetching, isError, error} = usePagedQuery({
+        queryKey: ["adminReviewers", filters],
+        queryFn: (page) => getReviewersForAdmin(filters, page),
         enabled: isSearching,
     });
+    const reviewers = data?.content ?? [];
+    const totalReviewers = data?.page.totalElements ?? 0;
 
     function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -67,8 +70,8 @@ export default function AllUsers() {
         <Box>
             <PageHeader
                 title="All Reviewers"
-                subtitle={isSearching && reviewers.length > 0
-                    ? `${reviewers.length} reviewer${reviewers.length !== 1 ? "s" : ""} found`
+                subtitle={isSearching && totalReviewers > 0
+                    ? `${totalReviewers} reviewer${totalReviewers !== 1 ? "s" : ""} found`
                     : "Search reviewers by ID or email."}
             />
 
@@ -81,7 +84,7 @@ export default function AllUsers() {
                     borderColor="blue.200"
                     mb={8}
                 >
-                    <form key={searchParams.toString()} onSubmit={handleSubmit}>
+                    <form key={JSON.stringify(filters)} onSubmit={handleSubmit}>
                         <Grid
                             templateColumns={{base: "1fr", sm: "repeat(2, 1fr)"}}
                             gap={4}
@@ -121,9 +124,9 @@ export default function AllUsers() {
                     <Text color="gray.500" fontSize="md" textAlign="center">
                         Enter at least one search criterion to find reviewers.
                     </Text>
-                ) : isFetching ? (
+                ) : isPending ? (
                     <FullPageLoader inline />
-                ) : reviewers.length === 0 ? (
+                ) : totalReviewers === 0 ? (
                     <Text color="gray.500" fontSize="md" textAlign="center">
                         No reviewers found matching the given criteria.
                     </Text>
@@ -176,6 +179,8 @@ export default function AllUsers() {
                         ))}
                     </Grid>
                 )}
+
+                {data && <Pagination pageInfo={data.page}/>}
             </Container>
         </Box>
     );

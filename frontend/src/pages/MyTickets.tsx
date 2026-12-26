@@ -1,5 +1,6 @@
 import {useSearchParams} from "react-router";
-import {useQuery} from "@tanstack/react-query";
+import {usePagedQuery} from "@/utils/usePagedQuery.ts";
+import Pagination from "@/components/utils/Pagination.tsx";
 import {getTickets} from "@/api_service/ticket.ts";
 import ErrorDisplay from "@/components/utils/ErrorDisplay.tsx";
 import FullPageLoader from "@/components/utils/FullPageLoader.tsx";
@@ -26,8 +27,8 @@ export default function MyTickets() {
 
     const status = searchParams.get("status") ?? "OPEN";
 
-    const {isPending, isError, data, error} = useQuery({
-        queryFn: () => getTickets(user!.id, status),
+    const {isPending, isError, data, error} = usePagedQuery({
+        queryFn: (page) => getTickets(user!.id, status, page),
         queryKey: ["tickets", user?.id, status],
         enabled: !!user?.id,
     });
@@ -64,7 +65,7 @@ export default function MyTickets() {
 
                     {isPending ? (
                         <FullPageLoader inline/>
-                    ) : data?.length === 0 ? (
+                    ) : data.page.totalElements === 0 ? (
                         <Box
                             p={8}
                             bg="blue.50"
@@ -77,7 +78,7 @@ export default function MyTickets() {
                         </Box>
                     ) : (
                         <Grid templateColumns={{base: "1fr", md: "repeat(2, 1fr)"}} gap={4}>
-                            {data?.map((ticket: Ticket) => (
+                            {data.content.map((ticket: Ticket) => (
                                 <GridItem key={ticket.id}>
                                     <Card.Root shadow="sm" h="full" display="flex" flexDirection="column">
                                         <Card.Header pb={2}>
@@ -137,6 +138,8 @@ export default function MyTickets() {
                             ))}
                         </Grid>
                     )}
+
+                    {data && <Pagination pageInfo={data.page}/>}
                 </VStack>
             </Container>
         </Box>

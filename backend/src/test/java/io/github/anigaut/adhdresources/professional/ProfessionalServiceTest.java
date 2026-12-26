@@ -6,7 +6,11 @@ import io.github.anigaut.adhdresources.professionalType.ProfessionalType;
 import io.github.anigaut.adhdresources.professionalType.ProfessionalTypeRepository;
 import io.github.anigaut.adhdresources.state.State;
 import io.github.anigaut.adhdresources.state.StateRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 
 import java.util.Optional;
@@ -25,13 +29,22 @@ class ProfessionalServiceTest {
             professionalRepository, mock(ProfessionalMapper.class), mock(CityRepository.class),
             stateRepository, professionalTypeRepository);
 
+    private static PageRequest pageRequest(int page) {
+        return PageRequest.of(page, 12, Sort.by("name", "id"));
+    }
+
+    @BeforeEach
+    void returnEmptyPages() {
+        when(professionalRepository.search(any(), any(), any(), anyBoolean(), any())).thenReturn(Page.empty());
+    }
+
     @Test
     void searchWithoutFiltersIsRejected() {
         HttpException exception = assertThrows(HttpException.class,
-                () -> professionalService.getProfessionals(null, null, null, false));
+                () -> professionalService.getProfessionals(null, null, null, false, 0));
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
-        verify(professionalRepository, never()).search(any(), any(), any(), anyBoolean());
+        verify(professionalRepository, never()).search(any(), any(), any(), anyBoolean(), any());
     }
 
     @Test
@@ -39,10 +52,10 @@ class ProfessionalServiceTest {
         when(stateRepository.findByName("Atlantis")).thenReturn(Optional.empty());
 
         HttpException exception = assertThrows(HttpException.class,
-                () -> professionalService.getProfessionals(null, "Atlantis", null, false));
+                () -> professionalService.getProfessionals(null, "Atlantis", null, false, 0));
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
-        verify(professionalRepository, never()).search(any(), any(), any(), anyBoolean());
+        verify(professionalRepository, never()).search(any(), any(), any(), anyBoolean(), any());
     }
 
     @Test
@@ -50,17 +63,17 @@ class ProfessionalServiceTest {
         when(professionalTypeRepository.findByTitle("Psychiatrist")).thenReturn(Optional.of(new ProfessionalType()));
         when(stateRepository.findByName("Kerala")).thenReturn(Optional.of(new State()));
 
-        professionalService.getProfessionals("Psychiatrist", null, null, false);
-        professionalService.getProfessionals("Psychiatrist", "Kerala", null, false);
+        professionalService.getProfessionals("Psychiatrist", null, null, false, 0);
+        professionalService.getProfessionals("Psychiatrist", "Kerala", null, false, 2);
 
-        verify(professionalRepository).search("Psychiatrist", null, null, false);
-        verify(professionalRepository).search("Psychiatrist", "Kerala", null, false);
+        verify(professionalRepository).search("Psychiatrist", null, null, false, pageRequest(0));
+        verify(professionalRepository).search("Psychiatrist", "Kerala", null, false, pageRequest(2));
     }
 
     @Test
-    void onlineAloneReachesTheRepository() {
-        professionalService.getProfessionals(null, null, null, true);
+    void onlineAloneReachesTheRepositoryAndNegativePageBecomesFirst() {
+        professionalService.getProfessionals(null, null, null, true, -1);
 
-        verify(professionalRepository).search(null, null, null, true);
+        verify(professionalRepository).search(null, null, null, true, pageRequest(0));
     }
 }

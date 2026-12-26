@@ -1,10 +1,12 @@
 import http from "@/api_service/httpClient.ts";
+import type {Paged, Ticket} from "@/utils/types.ts";
 
-export async function getTickets(reviewerId: string | null, status: string | null) {
+export async function getTickets(reviewerId: string | null, status: string | null, page: number): Promise<Paged<Ticket>> {
     const response = await http.get(`/ticket/`, {
         params: {
             reviewerId: reviewerId,
             status: status,
+            page: page - 1,
         }
     });
 

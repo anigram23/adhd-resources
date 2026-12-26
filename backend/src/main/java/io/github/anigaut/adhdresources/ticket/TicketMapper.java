@@ -7,8 +7,6 @@ import io.github.anigaut.adhdresources.ticket.dto.TicketUpdateDTO;
 import io.github.anigaut.adhdresources.ticketType.TicketTypeMapper;
 import org.mapstruct.*;
 
-import java.util.List;
-
 @Mapper(componentModel = "spring", uses = {TicketTypeMapper.class})
 public interface TicketMapper {
 
@@ -17,8 +15,6 @@ public interface TicketMapper {
     UserDetailsDTO toUserDetailsDTO(Reviewer reviewer);
 
     TicketResponseDTO toResponseDTO(Ticket ticket);
-
-    List<TicketResponseDTO> toResponseDTOList(List<Ticket> tickets);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateTicketFromDTO(TicketUpdateDTO dto, @MappingTarget Ticket ticket);

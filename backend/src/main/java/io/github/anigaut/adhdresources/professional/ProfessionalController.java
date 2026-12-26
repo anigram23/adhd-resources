@@ -4,6 +4,7 @@ import io.github.anigaut.adhdresources.professional.dto.ProfessionalResponseDTO;
 import io.github.anigaut.adhdresources.review.ReviewService;
 import io.github.anigaut.adhdresources.review.dto.PublicReviewResponseDTO;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -19,17 +20,20 @@ public class ProfessionalController {
     private final ReviewService reviewService;
 
     @GetMapping("/")
-    public ResponseEntity<List<ProfessionalResponseDTO>> getProfessionals(
+    public ResponseEntity<PagedModel<ProfessionalResponseDTO>> getProfessionals(
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String state,
             @RequestParam(required = false) String city,
-            @RequestParam(defaultValue = "false") boolean online) {
-        return ResponseEntity.ok(professionalService.getProfessionals(type, state, city, online));
+            @RequestParam(defaultValue = "false") boolean online,
+            @RequestParam(defaultValue = "0") int page) {
+        return ResponseEntity.ok(professionalService.getProfessionals(type, state, city, online, page));
     }
 
     @GetMapping("/search-by-name")
-    public ResponseEntity<List<ProfessionalResponseDTO>> getProfessionalsByName(@RequestParam String name) {
-        return ResponseEntity.ok(professionalService.getProfessionalsByName(name));
+    public ResponseEntity<PagedModel<ProfessionalResponseDTO>> getProfessionalsByName(
+            @RequestParam String name,
+            @RequestParam(defaultValue = "0") int page) {
+        return ResponseEntity.ok(professionalService.getProfessionalsByName(name, page));
     }
 
     @GetMapping("/{id}/reviews")

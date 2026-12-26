@@ -3,6 +3,7 @@ package io.github.anigaut.adhdresources.professional;
 import io.github.anigaut.adhdresources.city.City;
 import io.github.anigaut.adhdresources.city.CityRepository;
 import io.github.anigaut.adhdresources.core.exception.HttpException;
+import io.github.anigaut.adhdresources.core.utils.Constants;
 import io.github.anigaut.adhdresources.professional.dto.ProfessionalRequestDTO;
 import io.github.anigaut.adhdresources.professional.dto.ProfessionalResponseDTO;
 import io.github.anigaut.adhdresources.professionalType.ProfessionalType;
@@ -10,21 +11,25 @@ import io.github.anigaut.adhdresources.professionalType.ProfessionalTypeReposito
 import io.github.anigaut.adhdresources.state.StateRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class ProfessionalService {
+    // id breaks ties between equal names, so no row repeats or goes missing across pages
+    private static final Sort SORT = Sort.by("name", "id");
+
     private final ProfessionalRepository professionalRepository;
     private final ProfessionalMapper professionalMapper;
     private final CityRepository cityRepository;
     private final StateRepository stateRepository;
     private final ProfessionalTypeRepository professionalTypeRepository;
 
-    public List<ProfessionalResponseDTO> getProfessionals(String type, String state, String city, boolean online) {
+    public PagedModel<ProfessionalResponseDTO> getProfessionals(String type, String state, String city, boolean online, int page) {
         if (type == null && state == null && city == null && !online) {
             throw new HttpException(HttpStatus.BAD_REQUEST, "Select a professional type, state, city or online consultations.");
         }
@@ -41,12 +46,16 @@ public class ProfessionalService {
             throw new HttpException(HttpStatus.BAD_REQUEST, "City not found. Please try again.");
         }
 
-        return professionalMapper.toResponseDTOList(professionalRepository.search(type, state, city, online));
+        PageRequest pageRequest = PageRequest.of(Math.max(page, 0), Constants.PAGE_SIZE, SORT);
+        return new PagedModel<>(
+                professionalRepository.search(type, state, city, online, pageRequest).map(professionalMapper::toResponseDTO)
+        );
     }
 
-    public List<ProfessionalResponseDTO> getProfessionalsByName(String query) {
-        return professionalMapper.toResponseDTOList(
-                professionalRepository.findByNameContainingIgnoreCase(query)
+    public PagedModel<ProfessionalResponseDTO> getProfessionalsByName(String query, int page) {
+        PageRequest pageRequest = PageRequest.of(Math.max(page, 0), Constants.PAGE_SIZE, SORT);
+        return new PagedModel<>(
+                professionalRepository.findByNameContainingIgnoreCase(query, pageRequest).map(professionalMapper::toResponseDTO)
         );
     }
 
