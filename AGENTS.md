@@ -30,7 +30,7 @@ There is no CI, pre-commit hook, or formatter config. Verify manually with the c
 
 - Backend is **feature-based**: each feature package holds Entity, Repository, Service, Controller, Mapper, and a `dto/` folder. Follow this layout when adding features.
 - DTO mapping uses **MapStruct** — update the feature's Mapper whenever you add/change DTO or entity fields, or mapping silently drops them.
-- `SecurityConfig` `requestMatchers` paths are written **without the `/api` prefix** (context-path is stripped before matching). Match this when adding routes; unmatched paths fall through to `anyRequest().permitAll()`.
+- `SecurityConfig` `requestMatchers` paths are written **without the `/api` prefix** (context-path is stripped before matching). Match this when adding routes; unmatched paths are rejected by `anyRequest().denyAll()`, so public routes need a matcher too. Use `/feature/**`, since `/feature` does not match the controllers' trailing-slash routes.
 - Frontend API calls go only through `api_service/*` files backed by `httpClient.ts` (Axios, `withCredentials: true`). Add a function there rather than calling Axios inline.
 - Auth is a JWT in an HTTP-only `jwt` cookie; frontend hydrates via `/auth/me` in `AuthContext`. Do not add token-in-header logic.
 - Path alias `@/` maps to `frontend/src/`.
@@ -38,4 +38,4 @@ There is no CI, pre-commit hook, or formatter config. Verify manually with the c
 ## Repo state
 
 - Two remotes: `origin` (GitHub), `codeberg`. `main` tracks `codeberg/main`.
-- Known dead/rough edges (do not treat as bugs to auto-fix unless asked): admin `register` endpoint is commented out (admins come from `BOOTSTRAP_ADMIN_*` env vars, see `CLAUDE.md`); `SecurityConfig` matches `/me` but the real path is `/auth/me`.
+- Known dead/rough edges (do not treat as bugs to auto-fix unless asked): admin `register` endpoint is commented out (admins come from `BOOTSTRAP_ADMIN_*` env vars, see `CLAUDE.md`).

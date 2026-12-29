@@ -60,7 +60,7 @@ StaticPage (UUID id, slug, title, active)
 ```
 `StaticPage` uses `@NamedEntityGraph("StaticPage.withSections")` to load sections in one query.
 
-**Auth**: JWT in an HTTP-only `jwt` cookie, set by the `/admin/login` and `/reviewer/login` endpoints. `JwtFilter` validates it per request; frontend never handles the token. Authorization is entirely in `SecurityConfig` `requestMatchers` (no method security). Matchers are written **without** the `/api` prefix and are mostly per-HTTP-method (e.g. `GET /static-page/**` public, POST/PATCH/DELETE ADMIN). `/admin/**` and `/reviewer/**` are `permitAll` except specific overrides, and unmatched paths fall through to `anyRequest().permitAll()` — add an explicit matcher for every new protected route.
+**Auth**: JWT in an HTTP-only `jwt` cookie, set by the `/admin/login` and `/reviewer/login` endpoints. `JwtFilter` validates it per request; frontend never handles the token. Authorization is entirely in `SecurityConfig` `requestMatchers` (no method security). Matchers are written **without** the `/api` prefix and are mostly per-HTTP-method (e.g. `GET /static-page/**` public, POST/PATCH/DELETE ADMIN). `/admin/**` and `/reviewer/**` are `permitAll` except specific overrides, and unmatched paths are rejected by `anyRequest().denyAll()` — add an explicit matcher for every new route, public ones included. Controllers map collection routes with a trailing slash (`/static-page/`), so write matchers as `/static-page/**`; `/static-page` does not match them.
 
 ### Frontend
 
@@ -77,4 +77,4 @@ React 19, TypeScript, Vite, Chakra UI v3, TanStack React Query v5, React Router 
 
 - Remotes: `origin` (GitHub) and `codeberg`.
 - `AGENTS.md` duplicates parts of this file for other agents; keep the two consistent when changing setup facts.
-- Known rough edges (don't auto-fix unless asked): `SecurityConfig` matches `/me` but the real path is `/auth/me` (works only via the `permitAll` fallthrough); docker-compose defaults `DDL_AUTO` to `update`.
+- Known rough edges (don't auto-fix unless asked): docker-compose defaults `DDL_AUTO` to `update`.

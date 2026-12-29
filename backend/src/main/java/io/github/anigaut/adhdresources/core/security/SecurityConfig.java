@@ -41,7 +41,10 @@ public class SecurityConfig {
 
                     .requestMatchers("/state/**").permitAll()
 
-                    .requestMatchers("/me").permitAll()
+                    .requestMatchers("/auth/me").permitAll()
+
+                    // Spring forwards failed requests here to build the error response.
+                    .requestMatchers("/error").permitAll()
 
                     .requestMatchers(HttpMethod.GET, "/professional/**").permitAll()
 
@@ -71,7 +74,7 @@ public class SecurityConfig {
                     .requestMatchers(HttpMethod.PATCH, "/static-page-section/**").hasRole("ADMIN")
                     .requestMatchers(HttpMethod.DELETE, "/static-page-section/**").hasRole("ADMIN")
 
-                    .anyRequest().permitAll()
+                    .anyRequest().denyAll()
             )
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 

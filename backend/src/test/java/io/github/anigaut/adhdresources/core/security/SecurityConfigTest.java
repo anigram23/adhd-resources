@@ -82,4 +82,10 @@ class SecurityConfigTest {
         // AuthController itself answers 400 when nobody is logged in.
         mockMvc.perform(get("/auth/me")).andExpect(status().isBadRequest());
     }
+
+    @Test
+    void routeWithoutMatcherIsDenied() throws Exception {
+        mockMvc.perform(get("/route-without-matcher").with(user("admin@example.com").roles("ADMIN")))
+                .andExpect(status().isForbidden());
+    }
 }
