@@ -43,7 +43,7 @@ export default function AllStaticPages() {
                                                     {page.title}
                                                 </Card.Title>
                                                 <Card.Description color="blue.400" fontFamily="mono" fontSize="sm" mt={1}>
-                                                    /{page.slug}
+                                                    {page.slug === "privacy-policy" ? "" : "/blog"}/{page.slug}
                                                 </Card.Description>
                                             </Box>
                                             <Badge

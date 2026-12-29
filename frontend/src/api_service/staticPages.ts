@@ -1,7 +1,13 @@
 import http from "@/api_service/httpClient.ts";
+import type {Paged, StaticPage} from "@/utils/types.ts";
 
 export async function getAllStaticPages() {
     const response = await http.get("/static-page/");
+    return response.data;
+}
+
+export async function getPublishedStaticPages(page: number): Promise<Paged<StaticPage>> {
+    const response = await http.get("/static-page/published", {params: {page: page - 1}});
     return response.data;
 }
 

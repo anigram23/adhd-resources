@@ -1,5 +1,7 @@
 package io.github.anigaut.adhdresources.staticPage;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -11,6 +13,8 @@ public interface StaticPageRepository extends JpaRepository<StaticPage, UUID> {
     boolean existsBySlug(String slug);
 
     List<StaticPage> findAllByOrderByCreatedAtAsc();
+
+    Page<StaticPage> findByActiveTrueAndSlugNot(String slug, Pageable pageable);
 
     @EntityGraph(value = "StaticPage.withSections")
     Optional<StaticPage> findWithSectionsBySlug(String slug);

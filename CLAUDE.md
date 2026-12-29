@@ -70,7 +70,7 @@ React 19, TypeScript, Vite, Chakra UI v3, TanStack React Query v5, React Router 
 - `auth/` — `AuthContext` fetches `/auth/me` via React Query on load; `useAuth()` exposes `{ user, isAuthenticated, isLoading, isError }`. `AuthGate` delays rendering until auth state resolves.
 - `routing/Router.tsx` — route tree. Admin routes under `/admin/*` wrapped in `ProtectedRoute allowedRole="ADMIN"` (`routing/ProtectedRoutes.tsx`); reviewer/public routes at top level.
 - `pages/` — one component per route; feature UI lives in `components/<feature>/`. Shared types in `utils/types.ts` (ids are string UUIDs).
-- Admin routes: `static-pages`, `professional-types`, `ticket-types`, `tickets`, `reviews`, `reviewers`. Reviewer-only: `/profile`, `/my-tickets`, `/my-reviews`. Public: `/`, `/professionals`, `/blog`, `/reviews/:id/:slug`, `/:slug` (static page).
+- Admin routes: `static-pages`, `professional-types`, `ticket-types`, `tickets`, `reviews`, `reviewers`. Reviewer-only: `/profile`, `/my-tickets`, `/my-reviews`. Public: `/`, `/professionals`, `/blog` (all active static pages except the privacy policy, paginated), `/blog/:slug` (static page), `/privacy-policy`, `/reviews/:id/:slug`.
 - Review rule: `diagnosisFee` is only kept when `wasDiagnosed` is true — enforced in both the review forms and `ReviewService` (fee is nulled otherwise).
 
 ## Repo notes

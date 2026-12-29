@@ -5,6 +5,7 @@ import io.github.anigaut.adhdresources.staticPage.dto.StaticPageResponseDTO;
 import io.github.anigaut.adhdresources.staticPage.dto.StaticPageSummaryDTO;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -35,6 +36,11 @@ public class StaticPageController {
     @GetMapping("/")
     public ResponseEntity<List<StaticPageSummaryDTO>> getAllStaticPages() {
         return ResponseEntity.status(HttpStatus.OK).body(staticPageService.findAllStaticPages());
+    }
+
+    @GetMapping("/published")
+    public ResponseEntity<PagedModel<StaticPageSummaryDTO>> getPublishedStaticPages(@RequestParam(defaultValue = "0") int page) {
+        return ResponseEntity.status(HttpStatus.OK).body(staticPageService.findPublishedStaticPages(page));
     }
 
     @PatchMapping("/{id}")

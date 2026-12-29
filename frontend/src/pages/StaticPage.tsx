@@ -11,8 +11,9 @@ import PageHeader from "@/components/utils/PageHeader.tsx";
 
 type Section = { id: Key; title: string | null; content: string; orderIndex: number };
 
-export default function StaticPage() {
-    const { slug } = useParams();
+export default function StaticPage({slug: fixedSlug}: { slug?: string }) {
+    const params = useParams();
+    const slug = fixedSlug ?? params.slug;
 
     const {isPending, isError, data, error} = useQuery({
         queryFn: () => getStaticPageBySlug(slug as unknown as string),

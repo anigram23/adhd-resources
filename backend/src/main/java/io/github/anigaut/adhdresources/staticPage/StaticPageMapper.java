@@ -14,6 +14,7 @@ import java.util.List;
 public interface StaticPageMapper {
     StaticPage toEntity(StaticPageRequestDTO dto);
     StaticPageResponseDTO toDto(StaticPage entity);
+    StaticPageSummaryDTO toSummaryDto(StaticPage entity);
     List<StaticPageSummaryDTO> toSummaryDtoList(List<StaticPage> entities);
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateEntity(StaticPageRequestDTO dto, @MappingTarget StaticPage entity);

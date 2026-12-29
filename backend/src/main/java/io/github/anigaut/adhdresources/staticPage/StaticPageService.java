@@ -1,11 +1,15 @@
 package io.github.anigaut.adhdresources.staticPage;
 
 import io.github.anigaut.adhdresources.core.exception.HttpException;
+import io.github.anigaut.adhdresources.core.utils.Constants;
 import io.github.anigaut.adhdresources.staticPage.dto.StaticPageRequestDTO;
 import io.github.anigaut.adhdresources.staticPage.dto.StaticPageResponseDTO;
 import io.github.anigaut.adhdresources.staticPage.dto.StaticPageSummaryDTO;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -14,6 +18,8 @@ import java.util.UUID;
 
 @Service
 public class StaticPageService {
+    private static final String PRIVACY_POLICY_SLUG = "privacy-policy";
+
     private final StaticPageRepository staticPageRepository;
     private final StaticPageMapper staticPageMapper;
 
@@ -52,6 +58,15 @@ public class StaticPageService {
 
     public List<StaticPageSummaryDTO> findAllStaticPages() {
         return staticPageMapper.toSummaryDtoList(staticPageRepository.findAllByOrderByCreatedAtAsc());
+    }
+
+    // Every active page is a blog post, except the privacy policy.
+    public PagedModel<StaticPageSummaryDTO> findPublishedStaticPages(int page) {
+        Sort oldestFirst = Sort.by("createdAt", "id");
+        PageRequest pageRequest = PageRequest.of(Math.max(page, 0), Constants.PAGE_SIZE, oldestFirst);
+        return new PagedModel<>(
+                staticPageRepository.findByActiveTrueAndSlugNot(PRIVACY_POLICY_SLUG, pageRequest)
+                        .map(staticPageMapper::toSummaryDto));
     }
 
     @Transactional

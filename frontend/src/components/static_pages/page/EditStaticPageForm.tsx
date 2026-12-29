@@ -25,9 +25,7 @@ export default function EditStaticPageForm (
                 ...oldData,
                 ...data,
             }));
-            queryClient.setQueryData(["staticPages"], (oldData: Array<{title: string, slug: string, active: boolean}>) => {
-                return oldData?.map(item => item.slug === page.slug ? { ...item, ...data } : item);
-            });
+            queryClient.invalidateQueries({ queryKey: ["staticPages"] });
             onClose?.();
         }
     });
