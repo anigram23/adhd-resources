@@ -1,9 +1,12 @@
 import {Box, Flex, HStack, Link} from "@chakra-ui/react";
 import {Link as RouterLink} from "react-router";
 import {FaGithub} from "react-icons/fa";
-import {links} from "@/components/navbar/navLinks";
 
-const footerLinks = [...links, {name: "Privacy Policy", path: "/privacy-policy"}];
+const footerLinks = [
+    {name: "About", path: "/blog/about"},
+    {name: "Contact Us", path: "/my-tickets"},
+    {name: "Privacy Policy", path: "/privacy-policy"},
+];
 
 const linkStyle = {
     fontSize: "sm",
