@@ -10,7 +10,6 @@ import StaticPage from "@/pages/StaticPage.tsx";
 import {ProtectedRoute} from "@/routing/ProtectedRoutes.tsx";
 import Professionals from "@/pages/Professionals.tsx";
 import Reviews from "@/pages/Reviews.tsx";
-import SearchResults from "@/pages/SearchResults.tsx";
 import Profile from "@/pages/Profile.tsx";
 import ProfessionalTypes from "@/pages/ProfessionalTypes.tsx";
 import TicketTypes from "@/pages/TicketTypes.tsx";
@@ -59,8 +58,7 @@ const reviewerRoutes = [
 const commonRoutes = [
     { path: "/:slug", element: <StaticPage /> },
     { path: "/professionals", element: <Professionals /> },
-    { path: "/reviews/:id/:slug", element: <Reviews /> },
-    { path: "/search", element: <SearchResults /> }
+    { path: "/reviews/:id/:slug", element: <Reviews /> }
 ]
 
 const router = createBrowserRouter([

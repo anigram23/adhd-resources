@@ -4,7 +4,6 @@ import {IoCloseSharp} from "react-icons/io5";
 import {useState} from "react";
 import Logo from "./Logo";
 import Links from "./Links";
-import SearchBar from "./SearchBar";
 
 export default function MobileDrawer() {
     const [open, setOpen] = useState(false);
@@ -34,14 +33,12 @@ export default function MobileDrawer() {
 
                         <Drawer.Body
                             pt={5}
-                            // Close after navigating: any link/button click or search submit.
+                            // Close after navigating: any link/button click.
                             onClick={(e) => {
                                 if ((e.target as HTMLElement).closest("a, button")) setOpen(false);
                             }}
-                            onSubmit={() => setOpen(false)}
                         >
                             <VStack gap={6} align="stretch">
-                                <SearchBar/>
                                 <Links isMobile={true}/>
                             </VStack>
                         </Drawer.Body>

@@ -20,19 +20,21 @@ export default function Professionals() {
     const [searchParams] = useSearchParams();
     const { user } = useAuth();
 
+    const name = searchParams.get("name")?.trim() || null;
     const type = searchParams.get("type") || null;
     const state = searchParams.get("state") || null;
     const city = searchParams.get("city") || null;
     const online = searchParams.get("online") === "true";
-    const hasFilter = !!type || !!state || !!city || online;
+    const hasFilter = !!name || !!type || !!state || !!city || online;
 
     const professionalLabel = type ?? "professional";
     const location = city ?? state;
     const inLocation = location ? ` in ${location}` : "";
+    const matchingName = name ? ` matching "${name}"` : "";
 
     const {isPending, isError, data, error} = usePagedQuery({
-        queryFn: (page) => getAllProfessionals(type, state, city, online, page),
-        queryKey: ["professionals", type, state, city, online],
+        queryFn: (page) => getAllProfessionals(name, type, state, city, online, page),
+        queryKey: ["professionals", name, type, state, city, online],
         enabled: hasFilter
     });
 
@@ -55,12 +57,18 @@ export default function Professionals() {
         return <ErrorDisplay message={error.message} />;
     }
 
+    const hasResults = data.page.totalElements > 0;
+    // Remounts when a filter changes, so the fields always match the URL.
+    const searchForm = <FindProfessionals key={JSON.stringify([name, type, state, city, online])} />;
+
     return (
         <Box>
-            <PageHeader title={`${type ?? "Professional"}s${inLocation}${online ? " Offering Online Consultations" : ""}`}/>
+            <PageHeader title={`${type ?? "Professional"}s${inLocation}${online ? " Offering Online Consultations" : ""}${matchingName}`}/>
 
             <Container maxW="5xl" py={{base: 8, md: 12}} px={{base: 4, md: 8}}>
-                {online && data.page.totalElements > 0 && (
+                {!hasResults && <Box mb={10}>{searchForm}</Box>}
+
+                {online && hasResults && (
                     <Box mb={6} p={4} bg="blue.50" borderRadius="lg" borderLeft="4px solid" borderColor="blue.200">
                         <Text color="gray.700" fontSize="sm" lineHeight="1.8">
                             Online availability is based on reviews, and reviewers may disagree. Please confirm with
@@ -69,21 +77,12 @@ export default function Professionals() {
                     </Box>
                 )}
 
-                {data.page.totalElements === 0 ? (
-                    <VStack gap={8} align="stretch">
-                        <Text color="gray.700" fontSize="md" lineHeight="1.8">
-                            Currently, there are no {professionalLabel}s{inLocation}{online ? " offering online consultations" : ""} in our database. If you have visited
-                            one, please leave a review. You may also search for professionals of a different
-                            type or from a different location.
-                        </Text>
-
-                        <Heading as="h2" fontSize="2xl" fontWeight="semibold" color="gray.800" mb={6}>
-                            Search Again
-                        </Heading>
-
-                        <FindProfessionals />
-
-                    </VStack>
+                {!hasResults ? (
+                    <Text color="gray.700" fontSize="md" lineHeight="1.8">
+                        Currently, there are no {professionalLabel}s{inLocation}{online ? " offering online consultations" : ""}{matchingName} in our database. If you have visited
+                        one, please leave a review. You may also search for professionals of a different
+                        type or from a different location.
+                    </Text>
                 ) : (
                     <Grid
                         templateColumns={{base: "1fr", sm: "repeat(2, 1fr)", lg: "repeat(3, 1fr)"}}
@@ -160,6 +159,15 @@ export default function Professionals() {
                         )}
                     </VStack>
                 </Box>
+
+                {hasResults && (
+                    <Box mt={10}>
+                        <Heading as="h2" fontSize="2xl" fontWeight="semibold" color="gray.800" mb={6}>
+                            Search Again
+                        </Heading>
+                        {searchForm}
+                    </Box>
+                )}
             </Container>
         </Box>
     );

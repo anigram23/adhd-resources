@@ -29,9 +29,13 @@ public class ProfessionalService {
     private final StateRepository stateRepository;
     private final ProfessionalTypeRepository professionalTypeRepository;
 
-    public PagedModel<ProfessionalResponseDTO> getProfessionals(String type, String state, String city, boolean online, int page) {
-        if (type == null && state == null && city == null && !online) {
-            throw new HttpException(HttpStatus.BAD_REQUEST, "Select a professional type, state, city or online consultations.");
+    public PagedModel<ProfessionalResponseDTO> getProfessionals(String name, String type, String state, String city, boolean online, int page) {
+        if (name != null) {
+            name = name.isBlank() ? null : name.trim();
+        }
+
+        if (name == null && type == null && state == null && city == null && !online) {
+            throw new HttpException(HttpStatus.BAD_REQUEST, "Enter a name or select a professional type, state, city or online consultations.");
         }
 
         if (type != null && professionalTypeRepository.findByTitle(type).isEmpty()) {
@@ -48,14 +52,7 @@ public class ProfessionalService {
 
         PageRequest pageRequest = PageRequest.of(Math.max(page, 0), Constants.PAGE_SIZE, SORT);
         return new PagedModel<>(
-                professionalRepository.search(type, state, city, online, pageRequest).map(professionalMapper::toResponseDTO)
-        );
-    }
-
-    public PagedModel<ProfessionalResponseDTO> getProfessionalsByName(String query, int page) {
-        PageRequest pageRequest = PageRequest.of(Math.max(page, 0), Constants.PAGE_SIZE, SORT);
-        return new PagedModel<>(
-                professionalRepository.findByNameContainingIgnoreCase(query, pageRequest).map(professionalMapper::toResponseDTO)
+                professionalRepository.search(name, type, state, city, online, pageRequest).map(professionalMapper::toResponseDTO)
         );
     }
 

@@ -1,20 +1,21 @@
 import {useState} from "react";
+import type {SyntheticEvent} from "react";
 import {useQuery} from "@tanstack/react-query";
 import {getAllProfessionalTypes} from "@/api_service/professionalType.ts";
 import {getAllStates} from "@/api_service/state.ts";
 import {getCitiesByState} from "@/api_service/city.ts";
-import FullPageLoader from "@/components/utils/FullPageLoader.tsx";
-import {Button, Checkbox, Field, Grid, NativeSelect, Text} from "@chakra-ui/react";
+import {Button, Checkbox, Field, Grid, Input, NativeSelect, Text} from "@chakra-ui/react";
 import type {City, ProfessionalType, State} from "@/utils/types.ts";
-import {useNavigate} from "react-router";
-import ErrorDisplay from "@/components/utils/ErrorDisplay.tsx";
+import {useNavigate, useSearchParams} from "react-router";
 
 
 export default function FindProfessionals() {
-    const [selectedStateID, setSelectedStateID] = useState<number>();
-    const [selectedType, setSelectedType] = useState("");
-    const [selectedCity, setSelectedCity] = useState("");
-    const [onlineOnly, setOnlineOnly] = useState(false);
+    const [searchParams] = useSearchParams();
+    const [name, setName] = useState(searchParams.get("name") ?? "");
+    const [selectedType, setSelectedType] = useState(searchParams.get("type") ?? "");
+    const [selectedState, setSelectedState] = useState(searchParams.get("state") ?? "");
+    const [selectedCity, setSelectedCity] = useState(searchParams.get("city") ?? "");
+    const [onlineOnly, setOnlineOnly] = useState(searchParams.get("online") === "true");
     const navigate = useNavigate();
 
     const professionalTypesQuery = useQuery({
@@ -27,41 +28,34 @@ export default function FindProfessionals() {
         queryFn: getAllStates,
     });
 
+    const selectedStateID = statesQuery.data?.find((state: State) => state.name === selectedState)?.id;
+
     const citiesQuery = useQuery({
         queryKey: ["cities", selectedStateID],
         queryFn: () => getCitiesByState(selectedStateID),
         enabled: !!selectedStateID,
     });
 
-    if (professionalTypesQuery.isPending || statesQuery.isPending) {
-        return <FullPageLoader inline />;
-    }
+    const optionsError = professionalTypesQuery.error ?? statesQuery.error ?? citiesQuery.error;
 
-    if (professionalTypesQuery.isError) {
-        return <ErrorDisplay message={professionalTypesQuery.error.message} />;
-    }
+    const handleSubmit = (e: SyntheticEvent) => {
+        e.preventDefault();
 
-    if (statesQuery.isError) {
-        return <ErrorDisplay message={statesQuery.error.message} />;
-    }
-
-    if (citiesQuery.isError) {
-        return <ErrorDisplay message={citiesQuery.error.message} />;
-    }
-
-
-
-    const handleSubmit = () => {
         const params = new URLSearchParams();
+        if (name.trim()) {
+            params.set("name", name.trim());
+        }
+
         if (selectedType) {
             params.set("type", selectedType);
         }
 
-        const selectedState = statesQuery.data.find((state: State) => String(state.id) === String(selectedStateID));
+        if (selectedState) {
+            params.set("state", selectedState);
+        }
+
         if (selectedCity) {
             params.set("city", selectedCity);
-        } else if (selectedState) {
-            params.set("state", selectedState.name);
         }
 
         if (onlineOnly) {
@@ -71,17 +65,14 @@ export default function FindProfessionals() {
         navigate({
             pathname: "/professionals",
             search: params.toString(),
-        })
+        });
+        window.scrollTo({top: 0});
     }
 
     return (
-        <>
-            <Text color="gray.600" fontSize="sm" mb={4}>
-                Choose a professional type, a location, online consultations, or any combination.
-            </Text>
-
-            <Grid templateColumns={{base: "1fr", md: "1fr 1fr 1fr auto"}} gap={4} alignItems="end">
-                <Field.Root>
+        <form onSubmit={handleSubmit}>
+            <Grid templateColumns={{base: "1fr", md: "1fr 1fr 1fr"}} gap={4}>
+                <Field.Root disabled={!professionalTypesQuery.data}>
                     <Field.Label color="gray.700">
                         Professional Type
                     </Field.Label>
@@ -92,7 +83,7 @@ export default function FindProfessionals() {
                             value={selectedType}
                             onChange={(e) => setSelectedType(e.currentTarget.value)}
                         >
-                            {professionalTypesQuery.data.map((type: ProfessionalType) => (
+                            {(professionalTypesQuery.data ?? []).map((type: ProfessionalType) => (
                                 <option value={type.title} key={type.id}>{type.title}</option>
                             ))}
                         </NativeSelect.Field>
@@ -100,7 +91,7 @@ export default function FindProfessionals() {
                     </NativeSelect.Root>
                 </Field.Root>
 
-                <Field.Root>
+                <Field.Root disabled={!statesQuery.data}>
                     <Field.Label color="gray.700">
                         State
                     </Field.Label>
@@ -108,21 +99,21 @@ export default function FindProfessionals() {
                     <NativeSelect.Root>
                         <NativeSelect.Field
                             placeholder="Any"
-                            value={selectedStateID}
+                            value={selectedState}
                             onChange={(e) => {
-                                setSelectedStateID(e.currentTarget.value as unknown as number);
+                                setSelectedState(e.currentTarget.value);
                                 setSelectedCity("");
                             }}
                         >
-                            {statesQuery.data.map((state: State) => (
-                                <option value={state.id} key={state.id}>{state.name}</option>
+                            {(statesQuery.data ?? []).map((state: State) => (
+                                <option value={state.name} key={state.id}>{state.name}</option>
                             ))}
                         </NativeSelect.Field>
                         <NativeSelect.Indicator />
                     </NativeSelect.Root>
                 </Field.Root>
 
-                <Field.Root disabled={!selectedStateID}>
+                <Field.Root disabled={!citiesQuery.data}>
                     <Field.Label color="gray.700">
                         City
                     </Field.Label>
@@ -140,16 +131,11 @@ export default function FindProfessionals() {
                         <NativeSelect.Indicator />
                     </NativeSelect.Root>
                 </Field.Root>
-
-                <Button
-                    colorPalette="blue"
-                    onClick={handleSubmit}
-                    disabled={!selectedType && !selectedStateID && !onlineOnly}
-                    w={{base: "full", md: "auto"}}
-                >
-                    Find
-                </Button>
             </Grid>
+
+            {optionsError && (
+                <Text color="red.500" fontSize="sm" mt={2}>{optionsError.message}</Text>
+            )}
 
             <Checkbox.Root
                 colorPalette="blue"
@@ -163,6 +149,29 @@ export default function FindProfessionals() {
                     Offers online consultations
                 </Checkbox.Label>
             </Checkbox.Root>
-        </>
+
+            <Grid templateColumns={{base: "1fr", md: "1fr auto"}} gap={4} alignItems="end" mt={4}>
+                <Field.Root>
+                    <Field.Label color="gray.700">
+                        Name
+                    </Field.Label>
+
+                    <Input
+                        value={name}
+                        onChange={(e) => setName(e.currentTarget.value)}
+                        placeholder="Any"
+                    />
+                </Field.Root>
+
+                <Button
+                    type="submit"
+                    colorPalette="blue"
+                    disabled={!name.trim() && !selectedType && !selectedState && !selectedCity && !onlineOnly}
+                    w={{base: "full", md: "auto"}}
+                >
+                    Find
+                </Button>
+            </Grid>
+        </form>
     )
 }

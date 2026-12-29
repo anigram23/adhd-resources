@@ -2,7 +2,6 @@ import {Box, Flex} from "@chakra-ui/react";
 import Logo from "./Logo";
 import Links from "./Links";
 import MobileDrawer from "./MobileDrawer";
-import SearchBar from "./SearchBar";
 
 export default function Navbar() {
     return (
@@ -21,10 +20,6 @@ export default function Navbar() {
             zIndex={100}
         >
             <Logo/>
-
-            <Box display={{base: "none", xl: "flex"}} flex={1} maxW="480px">
-                <SearchBar/>
-            </Box>
 
             <Box display={{base: "none", xl: "block"}}>
                 <Links isMobile={false}/>

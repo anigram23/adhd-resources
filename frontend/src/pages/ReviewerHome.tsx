@@ -7,7 +7,6 @@ import {
     Heading,
     VStack,
     Button,
-    Text
 } from "@chakra-ui/react";
 import FindProfessionals from "@/components/professionals/FindProfessionals.tsx";
 import {useQuery} from "@tanstack/react-query";
@@ -17,7 +16,6 @@ import type {StaticPage} from "@/utils/types.ts";
 import {Link} from "react-router";
 import ErrorDisplay from "@/components/utils/ErrorDisplay.tsx";
 import PageHeader from "@/components/utils/PageHeader.tsx";
-import SearchBar from "@/components/navbar/SearchBar.tsx";
 
 export default function ReviewerHome() {
 
@@ -45,8 +43,6 @@ export default function ReviewerHome() {
                             Find a Professional
                         </Heading>
                         <FindProfessionals />
-                        <Text textAlign="center" color="gray.500" my={4}>Or</Text>
-                        <SearchBar/>
                     </Box>
 
                     {(staticPagesQuery.isError || learnPages.length > 0) && <Box>

@@ -21,19 +21,13 @@ public class ProfessionalController {
 
     @GetMapping("/")
     public ResponseEntity<PagedModel<ProfessionalResponseDTO>> getProfessionals(
+            @RequestParam(required = false) String name,
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String state,
             @RequestParam(required = false) String city,
             @RequestParam(defaultValue = "false") boolean online,
             @RequestParam(defaultValue = "0") int page) {
-        return ResponseEntity.ok(professionalService.getProfessionals(type, state, city, online, page));
-    }
-
-    @GetMapping("/search-by-name")
-    public ResponseEntity<PagedModel<ProfessionalResponseDTO>> getProfessionalsByName(
-            @RequestParam String name,
-            @RequestParam(defaultValue = "0") int page) {
-        return ResponseEntity.ok(professionalService.getProfessionalsByName(name, page));
+        return ResponseEntity.ok(professionalService.getProfessionals(name, type, state, city, online, page));
     }
 
     @GetMapping("/{id}/reviews")
