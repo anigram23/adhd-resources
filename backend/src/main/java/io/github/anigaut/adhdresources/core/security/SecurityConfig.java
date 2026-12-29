@@ -57,17 +57,17 @@ public class SecurityConfig {
                     .requestMatchers(HttpMethod.DELETE, "/ticket/**").authenticated()
 
                     .requestMatchers(HttpMethod.GET, "/review/reviews-for-admin").hasRole("ADMIN")
-                    .requestMatchers(HttpMethod.POST, "/review").hasRole("REVIEWER")
+                    .requestMatchers(HttpMethod.POST, "/review/**").hasRole("REVIEWER")
                     .requestMatchers(HttpMethod.PATCH, "/review/**").hasRole("REVIEWER")
                     .requestMatchers(HttpMethod.DELETE, "/review/**").authenticated()
 
                     .requestMatchers(HttpMethod.GET, "/static-page/**").permitAll()
-                    .requestMatchers(HttpMethod.POST, "/static-page").hasRole("ADMIN")
+                    .requestMatchers(HttpMethod.POST, "/static-page/**").hasRole("ADMIN")
                     .requestMatchers(HttpMethod.PATCH, "/static-page/**").hasRole("ADMIN")
                     .requestMatchers(HttpMethod.DELETE, "/static-page/**").hasRole("ADMIN")
 
                     .requestMatchers(HttpMethod.GET, "/static-page-section/**").permitAll()
-                    .requestMatchers(HttpMethod.POST, "/static-page-section").hasRole("ADMIN")
+                    .requestMatchers(HttpMethod.POST, "/static-page-section/**").hasRole("ADMIN")
                     .requestMatchers(HttpMethod.PATCH, "/static-page-section/**").hasRole("ADMIN")
                     .requestMatchers(HttpMethod.DELETE, "/static-page-section/**").hasRole("ADMIN")
 
