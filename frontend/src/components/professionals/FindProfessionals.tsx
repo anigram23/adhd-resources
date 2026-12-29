@@ -146,7 +146,7 @@ export default function FindProfessionals() {
                 <Checkbox.HiddenInput />
                 <Checkbox.Control />
                 <Checkbox.Label color="gray.700" fontSize="sm">
-                    Offers online consultations
+                    Must offer online consultations
                 </Checkbox.Label>
             </Checkbox.Root>
 
