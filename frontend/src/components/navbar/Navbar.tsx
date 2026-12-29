@@ -1,14 +1,15 @@
-import {Box, Flex} from "@chakra-ui/react";
+import {Box, Grid} from "@chakra-ui/react";
 import Logo from "./Logo";
 import Links from "./Links";
+import AuthLinks from "./AuthLinks";
 import MobileDrawer from "./MobileDrawer";
 
 export default function Navbar() {
     return (
-        <Flex
+        <Grid
             as="nav"
-            align="center"
-            justify="space-between"
+            templateColumns={{base: "1fr auto", xl: "1fr auto 1fr"}}
+            alignItems="center"
             gap={6}
             py={3}
             px={{base: 4, lg: 10}}
@@ -25,9 +26,13 @@ export default function Navbar() {
                 <Links isMobile={false}/>
             </Box>
 
+            <Box display={{base: "none", xl: "block"}} justifySelf="end">
+                <AuthLinks/>
+            </Box>
+
             <Box display={{base: "block", xl: "none"}}>
                 <MobileDrawer/>
             </Box>
-        </Flex>
+        </Grid>
     );
 }

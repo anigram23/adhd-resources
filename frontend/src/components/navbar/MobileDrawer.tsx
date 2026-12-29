@@ -4,6 +4,7 @@ import {IoCloseSharp} from "react-icons/io5";
 import {useState} from "react";
 import Logo from "./Logo";
 import Links from "./Links";
+import AuthLinks from "./AuthLinks";
 
 export default function MobileDrawer() {
     const [open, setOpen] = useState(false);
@@ -38,8 +39,9 @@ export default function MobileDrawer() {
                                 if ((e.target as HTMLElement).closest("a, button")) setOpen(false);
                             }}
                         >
-                            <VStack gap={6} align="stretch">
+                            <VStack gap={5} align="stretch">
                                 <Links isMobile={true}/>
+                                <AuthLinks/>
                             </VStack>
                         </Drawer.Body>
                     </Drawer.Content>

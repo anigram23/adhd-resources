@@ -1,5 +1,6 @@
 export const links = [
-    {name: "Reviews", path: "/professionals"},
+    {name: "Professionals", path: "/professionals"},
+    {name: "Blog", path: "/blog"},
     {name: "About", path: "/about"},
-    {name: "Talk To Us", path: "/my-tickets"},
+    {name: "Contact Us", path: "/my-tickets"},
 ];

@@ -1,9 +1,6 @@
-import {Avatar, Box, Button, HStack, VStack} from "@chakra-ui/react";
+import {Box, HStack, VStack} from "@chakra-ui/react";
 import {useAuth} from "@/auth/useAuth.ts";
-import {useMutation, useQueryClient} from "@tanstack/react-query";
-import {adminLogout} from "@/api_service/admin.ts";
-import {Link as RouterLink, useNavigate} from "react-router";
-import {reviewerLogout} from "@/api_service/reviewer.ts";
+import {Link as RouterLink} from "react-router";
 import {links} from "./navLinks";
 
 
@@ -19,32 +16,8 @@ const adminLinks = [
 type LinksProps = { isMobile?: boolean };
 
 export default function Links({isMobile = true}: LinksProps) {
-    const {isAuthenticated, user} = useAuth();
-    const navigate = useNavigate();
-    const queryClient = useQueryClient();
+    const {user} = useAuth();
     const StackType = isMobile ? VStack : HStack;
-
-    const handleLogout = () => {
-        const role = user?.role;
-        if (role === "ADMIN") adminLogoutMutation.mutate();
-        else if (role === "REVIEWER") reviewerLogoutMutation.mutate();
-    };
-
-    const adminLogoutMutation = useMutation({
-        mutationFn: adminLogout,
-        onSuccess: () => {
-            queryClient.setQueryData(["currentUser"], null);
-            navigate("/admin/login");
-        },
-    });
-
-    const reviewerLogoutMutation = useMutation({
-        mutationFn: reviewerLogout,
-        onSuccess: () => {
-            queryClient.setQueryData(["currentUser"], null);
-            navigate("/");
-        },
-    });
 
     return (
         <StackType gap={isMobile ? 5 : 6} align={isMobile ? "start" : "center"}>
@@ -61,31 +34,6 @@ export default function Links({isMobile = true}: LinksProps) {
                     <RouterLink to={link.path}>{link.name}</RouterLink>
                 </Box>
             ))}
-
-            {isAuthenticated ? (
-                <HStack gap={2}>
-                    {user!.role === "REVIEWER" && (
-                        <RouterLink to="/profile">
-                            <Avatar.Root variant="outline">
-                                <Avatar.Fallback />
-                            </Avatar.Root>
-                        </RouterLink>
-                    )}
-
-                    <Button size="sm" variant="outline" colorPalette="blue" onClick={handleLogout}>
-                        Logout
-                    </Button>
-                </HStack>
-            ) : (
-                <HStack gap={2}>
-                    <Button size="sm" variant="outline" colorPalette="blue" asChild>
-                        <RouterLink to="/login">Login</RouterLink>
-                    </Button>
-                    <Button size="sm" colorPalette="blue" asChild>
-                        <RouterLink to="/register">Register</RouterLink>
-                    </Button>
-                </HStack>
-            )}
         </StackType>
     );
 }
