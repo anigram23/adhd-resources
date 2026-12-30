@@ -3,7 +3,7 @@ import {Link as RouterLink} from "react-router";
 import {FaGithub} from "react-icons/fa";
 
 const footerLinks = [
-    {name: "About", path: "/blog/about"},
+    {name: "About", path: "/about"},
     {name: "Contact Us", path: "/my-tickets"},
     {name: "Privacy Policy", path: "/privacy-policy"},
 ];

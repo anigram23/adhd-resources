@@ -62,6 +62,7 @@ const commonRoutes = [
     { path: "/blog", element: <Blog /> },
     { path: "/blog/:slug", element: <StaticPage /> },
     { path: "/privacy-policy", element: <StaticPage slug="privacy-policy" /> },
+    { path: "/about", element: <StaticPage slug="about" /> },
     { path: "/reviews/:id/:slug", element: <Reviews /> },
     { path: "*", element: <ErrorDisplay message="The page you're looking for doesn't exist. Please try again." /> }
 ]

@@ -14,7 +14,7 @@ public interface StaticPageRepository extends JpaRepository<StaticPage, UUID> {
 
     List<StaticPage> findAllByOrderByCreatedAtAsc();
 
-    Page<StaticPage> findByActiveTrueAndSlugNot(String slug, Pageable pageable);
+    Page<StaticPage> findByActiveTrueAndSlugNotIn(List<String> slugs, Pageable pageable);
 
     @EntityGraph(value = "StaticPage.withSections")
     Optional<StaticPage> findWithSectionsBySlug(String slug);

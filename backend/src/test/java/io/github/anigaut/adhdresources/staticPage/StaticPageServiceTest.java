@@ -5,6 +5,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
+import java.util.List;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -17,13 +19,13 @@ class StaticPageServiceTest {
     }
 
     @Test
-    void publishedPagesExcludePrivacyPolicyAndNegativePageBecomesFirst() {
-        when(staticPageRepository.findByActiveTrueAndSlugNot(any(), any())).thenReturn(Page.empty());
+    void publishedPagesExcludeNonBlogPagesAndNegativePageBecomesFirst() {
+        when(staticPageRepository.findByActiveTrueAndSlugNotIn(any(), any())).thenReturn(Page.empty());
 
         staticPageService.findPublishedStaticPages(2);
         staticPageService.findPublishedStaticPages(-1);
 
-        verify(staticPageRepository).findByActiveTrueAndSlugNot("privacy-policy", oldestFirst(2));
-        verify(staticPageRepository).findByActiveTrueAndSlugNot("privacy-policy", oldestFirst(0));
+        verify(staticPageRepository).findByActiveTrueAndSlugNotIn(List.of("privacy-policy", "about"), oldestFirst(2));
+        verify(staticPageRepository).findByActiveTrueAndSlugNotIn(List.of("privacy-policy", "about"), oldestFirst(0));
     }
 }

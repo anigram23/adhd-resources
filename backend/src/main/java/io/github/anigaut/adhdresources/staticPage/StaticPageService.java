@@ -18,7 +18,7 @@ import java.util.UUID;
 
 @Service
 public class StaticPageService {
-    private static final String PRIVACY_POLICY_SLUG = "privacy-policy";
+    private static final List<String> NON_BLOG_SLUGS = List.of("privacy-policy", "about");
 
     private final StaticPageRepository staticPageRepository;
     private final StaticPageMapper staticPageMapper;
@@ -60,12 +60,11 @@ public class StaticPageService {
         return staticPageMapper.toSummaryDtoList(staticPageRepository.findAllByOrderByCreatedAtAsc());
     }
 
-    // Every active page is a blog post, except the privacy policy.
     public PagedModel<StaticPageSummaryDTO> findPublishedStaticPages(int page) {
         Sort oldestFirst = Sort.by("createdAt", "id");
         PageRequest pageRequest = PageRequest.of(Math.max(page, 0), Constants.PAGE_SIZE, oldestFirst);
         return new PagedModel<>(
-                staticPageRepository.findByActiveTrueAndSlugNot(PRIVACY_POLICY_SLUG, pageRequest)
+                staticPageRepository.findByActiveTrueAndSlugNotIn(NON_BLOG_SLUGS, pageRequest)
                         .map(staticPageMapper::toSummaryDto));
     }
 
